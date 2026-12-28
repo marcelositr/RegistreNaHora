@@ -1,0 +1,18 @@
+# Android / Gradle
+.gradle/
+build/
+app/build/
+local.properties
+*.iml
+.idea/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Assinatura e segredos — nunca commitar
+*.jks
+*.keystore
+keystore.properties
+
+# Sistema
+.DS_Store

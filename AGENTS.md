@@ -1,0 +1,35 @@
+# AGENTS.md — instruções para qualquer AI neste repositório
+
+Você está trabalhando no **RegistreNaHora**, app Android de captura rápida de
+ocorrências em campo. Antes de escrever código ou propor qualquer coisa,
+leia nesta ordem:
+
+1. `docs/estado-atual.md` — onde o projeto está e qual é o próximo passo.
+2. `docs/especificacao.md` — o produto inteiro, já cruzado e aprovado.
+3. `docs/decisoes.md` — o que Marcelo decidiu, com datas e motivos.
+4. `docs/regras-do-projeto.md` — o que nunca fazer e como decidir.
+5. `docs/plano-de-acao.md` — fases e checklist de construção.
+
+## Foco (não perder)
+
+- Produto: livro de memória cifrado de quem trabalha na rua.
+  Captura em segundos, busca em segundos, compartilhar em dois toques.
+- Só Android nativo (Kotlin + Compose), dados só no aparelho, sem conta,
+  sem servidor, **sem permissão de internet**, sem analytics/anúncio.
+- Captura sem cadastro prévio: o sistema aprende com o uso.
+- Tela de captura limpa; o resto mora no menu hambúrguer.
+- Segurança real: senha + criptografia + código de recuperação.
+
+## Como trabalhar
+
+- Não invente escopo, dependência ou funcionalidade. Se valer a pena,
+  proponha e espere o ok de Marcelo.
+- Decisões de apagar, fazer merge, abrir o repositório ou mudar o rumo
+  são de Marcelo: prepare tudo e pergunte antes.
+- Uma pergunta de decisão por vez, sempre com recomendação.
+- Código completo e testável; testes junto de cada etapa.
+- Ao terminar uma etapa, atualize `docs/estado-atual.md` e o checklist de
+  `docs/plano-de-acao.md` no mesmo commit. Decisão nova entra em
+  `docs/decisoes.md` com data e motivo.
+- Se algo aqui contradisser uma conversa nova com Marcelo, a conversa
+  nova vence — e você atualiza estes documentos para refletir isso.

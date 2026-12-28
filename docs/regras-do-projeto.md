@@ -1,0 +1,33 @@
+# Regras do projeto
+
+## Princípios inegociáveis
+
+1. Capturar é sagrado: sem cadastro prévio, o sistema aprende com o uso.
+2. Dado é da pessoa: só no aparelho, sem conta, sem servidor,
+   sem permissão de internet.
+3. Privado por construção: senha + criptografia real + código de recuperação.
+4. Rápido no aparelho fraco: Android 8.0+, lista em lotes, miniatura leve.
+5. Achar e mandar em dois toques.
+6. Sem burocracia de administrar: backup é um arquivo que a pessoa guarda.
+
+## Nunca fazer sem ok explícito de Marcelo
+
+- Adicionar internet, conta, nuvem, analytics, anúncio ou assinatura.
+- Adicionar iOS/web ou framework multiplataforma.
+- Inventar escopo, dependência ou funcionalidade.
+- Apagar dados/arquivos, fazer merge, abrir o repositório, publicar.
+- Transformar em sistema da empresa ou relatório formal.
+
+## Como decidir
+
+- Uma decisão por vez, com recomendação e consequência honesta.
+- Se a ideia tiver problema, apontar o maior primeiro e como resolver.
+- Decisão tomada entra em `decisoes.md` com data e motivo.
+- Conversa nova com Marcelo vence documento velho; atualizar o documento.
+
+## Metas do produto
+
+- Registrar ocorrência simples: < 30 s.
+- Achar registro antigo: < 10 s.
+- Compartilhar a partir do registro: 2 toques.
+- Abrir e estar pronto após destrancar: < 2 s.
