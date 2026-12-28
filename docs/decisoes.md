@@ -49,3 +49,5 @@ Origem: dor real de Marcelo, leiturista no período da manhã — falta de prova
 10. **Nome (2026-12-28):** nome completo **Registre na Hora**; no menu do celular o app aparece como **RNH**, para não ficar grande. A tela Sobre traz o link do repositório.
 
 11. **Widget (2026-12-28):** widget da tela inicial com atalhos Novo registro, Foto rápida e Buscar, sem exibir dado sensível (só contagem do dia). Marcelo acha widget muito útil e sempre esquece de explorar.
+
+12. **Tema (2026-12-28):** claro, escuro e automático (segue o sistema), com escolha manual nas configurações. Desenho pensado para sol a pino: contraste forte no claro e escuro testado em toda tela. Marcelo usa tema claro porque o app de coleta dele quebra no escuro; aqui isso é defeito inaceitável.

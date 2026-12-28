@@ -24,8 +24,19 @@ Nome completo: **Registre na Hora**. No menu do celular, o app aparece como **RN
 
 ## Campo de verdade
 
-Botões grandes, contraste forte para sol na tela, tema claro/escuro/sistema,
-fonte do sistema respeitada, uso com uma mão. Quem usa está na rua.
+Botões grandes, fonte do sistema respeitada, uso com uma mão.
+Quem usa está na rua, com sol a pino: tema é ferramenta de trabalho.
+
+## Tema
+
+- Opção nas configurações: **Automático** (segue o sistema), **Claro** ou
+  **Escuro**, escolha da pessoa por cima do automático.
+- Claro pensado para sol: fundo claro, texto quase preto, botões e bordas
+  com contraste forte. Nada de cinza clarinho decorativo.
+- Escuro de verdade, testado tela a tela — tema escuro que quebra componente
+  é defeito, não estilo.
+- Cores próprias do app por padrão; cor dinâmica do Material You só como
+  opção, porque ela pode derrubar o contraste que o sol exige.
 
 ## Widget da tela inicial
 
