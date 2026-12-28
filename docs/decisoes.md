@@ -53,3 +53,5 @@ Origem: dor real de Marcelo, leiturista no período da manhã — falta de prova
 12. **Tema (2026-12-28):** claro, escuro e automático (segue o sistema), com escolha manual nas configurações. Desenho pensado para sol a pino: contraste forte no claro e escuro testado em toda tela. Marcelo usa tema claro porque o app de coleta dele quebra no escuro; aqui isso é defeito inaceitável.
 
 13. **Pós-quântico (2026-12-28):** sem chave pública no app, AES-256 explícito em banco, anexos e backup; foco na força da senha/código de recuperação. ML-KEM só se um dia houver sincronização ou envio cifrado entre pessoas. Formatos versionados para evoluir sem quebrar dados antigos.
+
+14. **Padrões de código (2026-12-28):** Clean Code e POO (Robert C. Martin) do início ao fim, código bem comentado no sentido de `docs/padroes-de-codigo.md`: comentário explica porquê, não narra o óbvio. É critério de avaliação de Marcelo sobre o trabalho das AIs no projeto.

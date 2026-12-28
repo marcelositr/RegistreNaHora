@@ -15,6 +15,7 @@ foi decidido.
 | [interface.md](interface.md) | Navegação, tema, Material 3 |
 | [telas.md](telas.md) | Descrição de cada tela |
 | [glossario.md](glossario.md) | Termos do produto |
+| [padroes-de-codigo.md](padroes-de-codigo.md) | Clean Code, POO e comentários |
 
 Regra de manutenção: etapa terminada atualiza `estado-atual.md` e o
 checklist; decisão nova entra em `decisoes.md`. Documento velho é pior

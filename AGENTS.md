@@ -9,6 +9,7 @@ leia nesta ordem:
 3. `docs/decisoes.md` — o que Marcelo decidiu, com datas e motivos.
 4. `docs/regras-do-projeto.md` — o que nunca fazer e como decidir.
 5. `docs/plano-de-acao.md` — fases e checklist de construção.
+6. `docs/padroes-de-codigo.md` — Clean Code, POO e comentários. Contrato.
 
 ## Foco (não perder)
 
