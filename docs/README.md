@@ -12,7 +12,8 @@ foi decidido.
 | [regras-do-projeto.md](regras-do-projeto.md) | Princípios, proibições e como decidir |
 | [plano-de-acao.md](plano-de-acao.md) | Fases de construção com checklist |
 | [arquitetura.md](arquitetura.md) | Stack, dados, segurança, backup |
-| [interface.md](interface.md) | Telas, navegação, Material 3 |
+| [interface.md](interface.md) | Navegação, tema, Material 3 |
+| [telas.md](telas.md) | Descrição de cada tela |
 | [glossario.md](glossario.md) | Termos do produto |
 
 Regra de manutenção: etapa terminada atualiza `estado-atual.md` e o
