@@ -26,3 +26,11 @@ Nome completo: **Registre na Hora**. No menu do celular, o app aparece como **RN
 
 Botões grandes, contraste forte para sol na tela, tema claro/escuro/sistema,
 fonte do sistema respeitada, uso com uma mão. Quem usa está na rua.
+
+## Widget da tela inicial
+
+Widget Android com atalhos de captura: **Novo registro**, **Foto rápida**
+e **Buscar**. Tamanhos pequeno (só novo registro) e médio (três atalhos +
+quantidade de registros de hoje). Por privacidade, o widget **não mostra**
+endereço, nome, foto nem descrição — só atalho e contagem. Tocar num atalho
+abre o app já na ação, passando pela senha se estiver bloqueado.

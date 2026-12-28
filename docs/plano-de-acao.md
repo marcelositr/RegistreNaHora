@@ -12,9 +12,10 @@
 - [ ] 6. Lista, busca, filtros, detalhe, histórico do endereço, lixeira.
 - [ ] 7. Compartilhar texto pronto + anexos (nome/telefone fora por padrão).
 - [ ] 8. Backup/restauração cifrado sem duplicar + lembrete de backup.
-- [ ] 9. Configurações, Sobre, espaço usado, status opcional.
-- [ ] 10. Testes completos, APK de teste, uso na rota real, correções.
-- [ ] 11. Decidir abertura do repositório e publicação.
+- [ ] 9. Widget da tela inicial (atalhos sem dado sensível).
+- [ ] 10. Configurações, Sobre, espaço usado, status opcional.
+- [ ] 11. Testes completos, APK de teste, uso na rota real, correções.
+- [ ] 12. Decidir abertura do repositório e publicação.
 
 Fora da v1: iOS, web, conta, nuvem, sincronização, relatório, áudio,
 OCR, mapa embutido, multiusuário, pago.
