@@ -3,6 +3,10 @@
 Material Design 3 atual (M3 Expressive onde estável), seguindo a
 documentação oficial do Android/Compose.
 
+## Nome
+
+Nome completo: **Registre na Hora**. No menu do celular, o app aparece como **RNH**, para não ficar grande.
+
 ## Navegação
 
 - **Captura** é a tela principal e limpa: rua, número, categorias em
@@ -14,8 +18,9 @@ documentação oficial do Android/Compose.
   lista em lotes com total, miniaturas leves.
 - **Detalhe:** registro completo, anexos ampliáveis, histórico do mesmo
   endereço, compartilhar, editar, excluir.
-- **Sobre:** versão, licença AGPL-3.0, privacidade/sem internet,
-  código-fonte.
+- **Sobre:** versão, licença AGPL-3.0, privacidade/sem internet e link
+  do repositório (https://github.com/marcelositr/RegistreNaHora).
+  Enquanto o repo for privado, o link só abre para quem tem acesso.
 
 ## Campo de verdade
 

@@ -1,4 +1,4 @@
-# RegistreNaHora
+# Registre na Hora (RNH)
 
 **Viu, registrou, provou.**
 

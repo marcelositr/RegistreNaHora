@@ -1,5 +1,6 @@
 # Glossário
 
+- **RNH:** nome curto do app no menu do celular. Nome completo: Registre na Hora.
 - **Ocorrência:** um registro de campo: endereço, categoria, descrição,
   data/hora e anexos. Unidade central do app.
 - **Categoria:** tipo da ocorrência, único por registro, configurável e

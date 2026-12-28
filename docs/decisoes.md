@@ -45,3 +45,5 @@ Origem: dor real de Marcelo, leiturista no período da manhã — falta de prova
 
 
 9. **Propostas da análise aprovadas (2026-12-28):** bairro opcional aprendido + cidade nas configurações; nome/telefone fora do texto compartilhado por padrão; área de trabalho no primeiro uso gerando categorias iniciais; bloqueio automático configurável (padrão 5 min); lixeira de 30 dias e marca de "editado"; lembrete de backup. Condição de Marcelo: tudo salvo como segundo cérebro em `docs/`, para qualquer AI acessar e não perder o foco.
+
+10. **Nome (2026-12-28):** nome completo **Registre na Hora**; no menu do celular o app aparece como **RNH**, para não ficar grande. A tela Sobre traz o link do repositório.
