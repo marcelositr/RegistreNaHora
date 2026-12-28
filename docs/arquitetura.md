@@ -4,7 +4,7 @@
 
 - Kotlin nativo + Jetpack Compose (Material 3), módulo único.
 - Room sobre SQLite cifrado (SQLCipher); anexos como arquivos cifrados
-  AES-GCM na área privada do app; Android Keystore; biometria opcional.
+  AES-256-GCM na área privada do app; Android Keystore; biometria opcional.
 - Câmera, galeria, vídeo e arquivos pelos seletores do Android;
   GPS pelo LocationManager, sem Google Play Services.
 - Compartilhar por Intent nativo com FileProvider; backup em arquivo
@@ -35,3 +35,17 @@ Arquivo único cifrado com a senha do app: registros, categorias,
 configurações e anexos. Restaurar mescla sem duplicar pelo id da
 ocorrência; substituir tudo só com confirmação explícita. Lembrete
 gentil quando acumular registro sem backup.
+
+## Pós-quântico
+
+O RNH não usa criptografia de chave pública (sem TLS, sem conta, sem
+servidor): banco, anexos e backup são cifrados com **AES-256**, que segue
+aprovado nas suítes pós-quânticas (CNSA 2.0 mantém AES-256 e troca
+RSA/curvas por ML-KEM/ML-DSA). Computador quântico ameaça RSA/ECDH/ECDSA;
+contra AES-256, o ganho conhecido apenas reduz a margem, sem quebrar.
+O elo fraco real é a senha: derivação lenta e forte, código de recuperação
+com entropia alta e espera crescente após erros.
+Se um dia houver sincronização ou envio cifrado para outra pessoa, aí sim
+entra troca de chave pós-quântica (ML-KEM, FIPS 203), de preferência híbrida.
+Formato de backup e do banco são versionados para permitir essa evolução
+sem quebrar dados antigos (agilidade criptográfica).
