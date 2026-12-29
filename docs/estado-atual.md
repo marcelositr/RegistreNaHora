@@ -55,11 +55,32 @@ Atualizado em 2026-12-29.
   derruba transferência grande). Celular de rota: Galaxy A01
   (SM-A015M), Android 12, armeabi-v7a.
 
+## Marco 2 — central e sincronização (2026-12-29)
+
+- Marcelo mandou avançar em tudo tirando o Windows, sem esperar as
+  duas semanas de uso real. Entraram, mergeados na `main`:
+  excluir/lixeira/restaurar (PR #10, `8cdfc72`), vídeo/arquivos com
+  limites de anexo 3/1/1/1 (PR #11, `7fea1ba`), widget "Novo
+  registro" (PR #12, `d0cdaaf`) e biometria opcional (PR #13,
+  `d293639`; teste em uso real pendente, A01 sem sensor).
+- Central/sincronização na branch `fase-15-central`: protocolo por
+  manifesto no core (21/21 testes), identidade persistente cifrada,
+  rede na CLI (`rnh central`, `rnh sincronizar`) e no core
+  (`rede_local`), tela "Central e aparelhos" na GUI.
+- Pareamento redesenhado a pedido de Marcelo (decisão 22): nada de
+  digitar impressão digital. O celular busca a central na rede
+  (broadcast UDP), toca nela e os dois conferem o mesmo código de
+  6 dígitos; sincronizar também acha a central pareada sozinho.
+- Validado de ponta a ponta em 2026-12-29: Galaxy A01 real pareou
+  com a central no PC Gentoo pelo código e enviou 6 registros;
+  sincronizações seguintes enviaram 0, sem duplicar.
+
 ## Próximo passo
 
-Itens 6 a 9 mergeados na `main` (PRs #5 a #8). CLI `rnh` provada de
-ponta a ponta em 2026-12-29: iniciar, novo, buscar e cópia. Próximo
-item 10, GUI Android com Material 3; depois uso real na rota.
+Merge da `fase-15-central` na `main` com aprovação de Marcelo.
+Depois, na ordem combinada sem Windows: identidade visual e
+release assinada. Prova Windows do item 3 quando houver máquina
+com Visual Studio.
 
 ## Pendências de decisão
 
