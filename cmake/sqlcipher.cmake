@@ -44,7 +44,7 @@ ExternalProject_Add(rnh_sqlcipher
     CONFIGURE_COMMAND
         ${CMAKE_COMMAND} -E env
         "CFLAGS=-DSQLITE_HAS_CODEC -DSQLITE_TEMP_STORE=2 -DSQLITE_THREADSAFE=1 -DSQLITE_EXTRA_INIT=sqlcipher_extra_init -DSQLITE_EXTRA_INIT_MUTEXED=sqlcipher_extra_init -DSQLITE_EXTRA_SHUTDOWN=sqlcipher_extra_shutdown -I${RNH_DEPS_PREFIX}/openssl/include"
-        "LDFLAGS=${RNH_DEPS_PREFIX}/openssl/lib/libcrypto.a -ldl -lpthread"
+        "LDFLAGS=${RNH_DEPS_PREFIX}/openssl/lib/libcrypto.a -ldl -lpthread -lm"
         <SOURCE_DIR>/configure
         --prefix=${RNH_DEPS_PREFIX}/sqlcipher
         --disable-shared
