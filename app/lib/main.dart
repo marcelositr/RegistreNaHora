@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:flutter/material.dart' hide Size;
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -759,6 +760,47 @@ class _TelaDeCapturaState extends State<TelaDeCaptura> {
                           const SnackBar(
                               content: Text('A galeria não respondeu.')));
                     }
+                  }
+                },
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                icon: const Icon(Icons.videocam),
+                label: const Text('Vídeo'),
+                onPressed: () async {
+                  try {
+                    final video = await ImagePicker().pickVideo(
+                        source: ImageSource.camera,
+                        maxDuration: const Duration(seconds: 60));
+                    if (video != null) {
+                      setState(() => _fotos.add(video.path));
+                    }
+                  } catch (_) {
+                    if (mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                              content: Text('A câmera não respondeu.')));
+                    }
+                  }
+                },
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: OutlinedButton.icon(
+                icon: const Icon(Icons.attach_file),
+                label: const Text('Arquivo'),
+                onPressed: () async {
+                  final resultado = await FilePicker.platform.pickFiles();
+                  final caminho = resultado?.files.single.path;
+                  if (caminho != null) {
+                    setState(() => _fotos.add(caminho));
                   }
                 },
               ),
