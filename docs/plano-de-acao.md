@@ -16,8 +16,8 @@ por Marcelo.
       portável, sem API só POSIX ou só Windows.
 - [ ] 3. Provar SQLCipher do fonte com OpenSSL em Android, Linux e
       Windows; banco cifrado abre com a chave certa e rejeita a errada.
-      Linux verde em 2026-12-29 (8/8 testes no penguin); faltam
-      Android e Windows.
+      Linux e Android verdes em 2026-12-29 (8/8 no penguin;
+      armeabi-v7a no Galaxy A01 de rota); falta Windows.
 - [ ] 4. Provar Flutter chamando o core por FFI em Android e Linux.
 - [ ] 5. Provar pareamento TLS 1.3 mútuo na rede local, com impressão
       digital conferida.

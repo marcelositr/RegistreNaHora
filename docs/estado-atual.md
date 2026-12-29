@@ -30,11 +30,13 @@ Atualizado em 2026-12-28.
 
 ## Próximo passo
 
-Item 3 do marco 0, na branch `fase-03-sqlcipher`: prova Linux
-verde em 2026-12-29 (SQLCipher 4.22.0 + OpenSSL 3.5.10 estáticos
-do fonte; 8/8 testes, incluindo abrir com a chave certa, rejeitar
-a errada e conferir o provedor). Faltam as provas Android (NDK)
-e Windows (MSVC) para fechar o item. CI remota só depois que o
+Item 3 do marco 0, na branch `fase-03-sqlcipher`: provas Linux e
+Android verdes em 2026-12-29 (SQLCipher 4.22.0 + OpenSSL 3.5.10
+estáticos do fonte; Linux 8/8 testes no penguin; Android
+armeabi-v7a com NDK r28c rodando no Galaxy A01 de rota, 15
+asserções, abrindo com a chave certa e rejeitando a errada).
+Falta a prova Windows (MSVC) para fechar o item. CI remota só
+depois que o
 repositório ficar público.
 
 ## Pendências de decisão
