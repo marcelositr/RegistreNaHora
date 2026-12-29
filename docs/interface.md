@@ -1,7 +1,7 @@
 # Interface
 
-Material Design 3 atual (M3 Expressive onde estável), seguindo a
-Material 3 no Flutter (Android e Linux).
+Material Design 3 atual (M3 Expressive onde estável) no Flutter
+(Android e Linux).
 
 ## Nome
 
@@ -9,16 +9,17 @@ Nome completo: **Registre na Hora**. No menu do celular, o app aparece como **RN
 
 ## Navegação
 
-- **Captura** é a tela principal e limpa: rua, número, categorias em
-  botões, descrição, anexos, salvar ao alcance do polegar.
+- **Captura** é a tela principal e limpa: rua, número, tipos em
+  botões, descrição, fotos e arquivos, salvar ao alcance do polegar.
   Nome, telefone, bairro e GPS em "mais detalhes" expansível.
 - **Menu hambúrguer** (navigation drawer modal) guarda o resto:
-  Registros, Categorias, Backup/Restaurar, Configurações, Tutorial, Sobre.
+  Novo registro, Meus registros, Tipos, Central e aparelhos pareados,
+  Cópia de segurança, Lixeira, Configurações, Tutorial, Sobre.
 - **Registros:** busca visível (uso frequente não mora em menu), filtros,
   lista em lotes com total, miniaturas leves.
-- **Detalhe:** registro completo, anexos ampliáveis, histórico do mesmo
+- **Detalhe:** registro completo, fotos e arquivos ampliáveis, histórico do mesmo
   endereço, compartilhar, editar, excluir.
-- **Sobre:** versão, licença AGPL-3.0, privacidade/sem internet e link
+- **Sobre:** versão, licença AGPL-3.0, privacidade, sem nuvem e rede só local e link
   do repositório (https://github.com/marcelositr/RegistreNaHora).
   Enquanto o repo for privado, o link só abre para quem tem acesso.
 

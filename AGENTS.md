@@ -1,7 +1,7 @@
 # AGENTS.md — instruções para qualquer AI neste repositório
 
 Você está trabalhando no **RegistreNaHora (RNH)**, captura rápida de
-ocorrências em campo: core C++20 + CLI, GUI Flutter opcional. Antes de escrever código ou propor qualquer coisa,
+registros em campo: core C++20 + CLI, GUI Flutter opcional. Antes de escrever código ou propor qualquer coisa,
 leia nesta ordem:
 
 1. `docs/estado-atual.md` — onde o projeto está e qual é o próximo passo.

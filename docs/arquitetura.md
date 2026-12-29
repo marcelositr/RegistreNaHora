@@ -16,10 +16,10 @@ O produto é o **core + CLI**; a GUI é um cliente opcional dele.
   chamando o core via FFI. Nenhuma regra de negócio na tela. O que é só
   do Android (widget, compartilhar, câmera, biometria) fica numa parte
   nativa pequena do app.
-- SQLite cifrado (SQLCipher) e anexos como arquivos cifrados AES-256-GCM
+- SQLite cifrado (SQLCipher) e fotos e arquivos como arquivos cifrados AES-256-GCM
   na área privada; biometria opcional destranca a chave no aparelho.
 - Sem conta, sem nuvem, sem analytics ou anúncio. Rede só local e só
-  quando a pessoa aciona o envio de carga (Android exige permissão de
+  quando a pessoa aciona a sincronização (Android exige permissão de
   rede mesmo para rede local).
 - Android mínimo 8.0 (API 26). Testes do core no Linux, sem celular.
 
@@ -50,13 +50,15 @@ o mesmo core, então o formato nunca diverge entre celular e PC.
 
 ## Dados
 
-Tabelas separadas: ocorrências (metadados), anexos (arquivo cifrado +
-miniatura), categorias, configurações/chaves. Anexo é lido sob demanda,
+Tabelas separadas: registros (metadados e origem), fotos e arquivos
+(arquivo cifrado + miniatura), tipos, aparelhos pareados,
+configurações/chaves. Foto/arquivo é lido sob demanda,
 nunca junto da lista. Lista carrega em lotes com total localizado.
 
-Ocorrência: id próprio (UUID), rua, número, bairro opcional, categoria
-única, descrição, nome/telefone opcionais, data/hora de criação imutável,
-data de edição, GPS opcional, status opcional, anexos, lixeira (30 dias).
+Registro: id próprio (UUID), autor e aparelho de origem, rua, número,
+bairro opcional, tipo único, descrição, nome/telefone opcionais,
+data/hora de criação imutável, edição com autor/data, GPS opcional,
+pendente/resolvido opcional, fotos e arquivos, lixeira (30 dias).
 
 ## Papéis: coletor, central ou ambos
 
@@ -88,7 +90,7 @@ ligado na rede local.
 
 Três chaves diferentes, sem misturar os papéis:
 
-1. **Chave do cofre** (simétrica, aleatória): cifra banco e anexos
+1. **Chave do cofre** (simétrica, aleatória): cifra banco e fotos e arquivos
    daquele aparelho. Nunca viaja em claro e nunca é compartilhada.
    Senha (Argon2id) e código de recuperação apenas destrancam uma
    cópia embrulhada dela; biometria idem, via cofre do sistema.
@@ -112,28 +114,34 @@ protocolo, sem quebrar pareamentos antigos.
 
 ## Segurança
 
-Chave-mestra aleatória cifra banco e anexos. Senha e código de recuperação
-apenas destrancam a chave (derivação lenta), então trocar a senha não
-recifra tudo. Bloqueio automático configurável (padrão 5 min), espera
-crescente após erros, conteúdo escondido nos apps recentes.
+Chave do cofre aleatória cifra banco e fotos e arquivos. A senha passa
+por Argon2id e destranca uma cópia embrulhada dessa chave; o SQLCipher
+recebe a chave bruta já destrancada, sem derivar da senha por conta
+própria. Código de recuperação destranca outra cópia embrulhada.
+Trocar a senha não recifra tudo. Bloqueio automático configurável
+(padrão 5 min), espera crescente após erros, conteúdo escondido nos
+apps recentes.
 
-## Backup
+## Cópia de segurança
 
-Arquivo único cifrado com a senha do app: registros, categorias,
-configurações e anexos. Restaurar mescla sem duplicar pelo id da
-ocorrência; substituir tudo só com confirmação explícita. Lembrete
-gentil quando acumular registro sem backup.
+Arquivo único cifrado com a senha do app: registros, tipos,
+configurações e fotos e arquivos. Restaurar mescla sem duplicar pelo id da
+registro; substituir tudo só com confirmação explícita. Lembrete
+gentil quando acumular registro sem cópia de segurança.
 
 ## Pós-quântico
 
-Banco, anexos, backup e carga usam criptografia simétrica (sem conta,
-sem servidor): banco, anexos e backup são cifrados com **AES-256**, que segue
+Banco, fotos e arquivos, cópia de segurança e carga usam criptografia
+simétrica **AES-256**, que segue
 aprovado nas suítes pós-quânticas (CNSA 2.0 mantém AES-256 e troca
 RSA/curvas por ML-KEM/ML-DSA). Computador quântico ameaça RSA/ECDH/ECDSA;
 contra AES-256, o ganho conhecido apenas reduz a margem, sem quebrar.
 O elo fraco real é a senha: derivação lenta e forte, código de recuperação
 com entropia alta e espera crescente após erros.
-Se um dia houver sincronização ou envio cifrado para outra pessoa, aí sim
-entra troca de chave pós-quântica (ML-KEM, FIPS 203), de preferência híbrida.
-Formato de backup e do banco são versionados para permitir essa evolução
-sem quebrar dados antigos (agilidade criptográfica).
+A sincronização local já usa identidade assimétrica e troca de sessão;
+por isso o protocolo nasce versionado e a troca híbrida com ML-KEM
+(FIPS 203) entra como evolução planejada, sem quebrar pareamentos
+antigos. Até lá, o risco quântico relevante é gravar tráfego local hoje
+para decifrar no futuro, mitigado por sessão efêmera e rede local.
+Formatos de banco, cópia e carga são versionados (agilidade
+criptográfica).

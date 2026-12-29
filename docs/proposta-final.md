@@ -29,7 +29,7 @@ Cada "não" protege velocidade, privacidade e manutenção.
 - **"Sem permissão de internet" absoluto:** corrigido. Android exige
   permissão de rede até para rede local. A promessa honesta é: **sem
   conta, sem nuvem, rede só local e só na carga acionada pela pessoa**.
-- **Categoria como termo de tela:** substituído por **Tipo** (proposta
+- **Tipo como termo de tela:** substituído por **Tipo** (proposta
   aguardando aprovação final de Marcelo), junto de Registro, Fotos e
   arquivos, Cópia de segurança e Pendente/Resolvido.
 - **Construir tudo de uma vez:** descartado. Fatias verticais testáveis,
@@ -54,7 +54,7 @@ docs/    segundo cérebro: decisões, especificação, padrões, plano.
   `Carga` com comportamento e invariante, não saco de getters/setters.
 - Banco **SQLCipher** (SQLite cifrado, AES-256, licença BSD) atrás de
   interface própria do core, para poder trocar a peça sem reescrever.
-- Anexos fora do banco: arquivos cifrados **AES-256-GCM**, miniatura
+- Fotos e arquivos fora do banco: arquivos cifrados **AES-256-GCM**, miniatura
   leve para a lista, original só no detalhe.
 - Dependências apontam para o domínio; tela e banco são detalhes.
 - Clean Code e comentários no porquê, conforme `padroes-de-codigo.md`.
@@ -68,8 +68,8 @@ hostil durante a carga, arquivo de cópia vazado.
 
 ### Blue team (defesa por construção)
 
-- Senha ao abrir com **criptografia de verdade**: chave-mestra aleatória
-  cifra banco e anexos; senha e código de recuperação só destrancam a
+- Senha ao abrir com **criptografia de verdade**: chave do cofre aleatória
+  cifra banco e fotos e arquivos; senha e código de recuperação só destrancam a
   chave, com derivação lenta e forte (Argon2id) e espera crescente
   após erros. Trocar a senha não recifra tudo.
 - Sem senha e sem código, não abre. Isso é dito à pessoa no primeiro
@@ -93,11 +93,11 @@ hostil durante a carga, arquivo de cópia vazado.
 ### Red team (ataque antes do usuário)
 
 - Revisão de ameaça a cada fase, com lista de abuso escrita: força
-  bruta na senha, extração do banco, anexo adulterado, carga
+  bruta na senha, extração do banco, foto/arquivo adulterado, carga
   interceptada ou repetida, restauração de cópia forjada, vazamento
   por compartilhar/widget/notificação.
 - Testes negativos obrigatórios: senha errada, arquivo corrompido,
-  carga duplicada, disco cheio, relógio errado, anexo gigante.
+  carga duplicada, disco cheio, relógio errado, foto/arquivo gigante.
 - Fuzzing dos formatos de arquivo (cópia e carga) e da interface C,
   porque é onde entrada hostil encosta.
 - Sanitizers (ASan/UBSan) e análise estática no core em toda entrega;
@@ -168,7 +168,7 @@ não acidente.
 ## 8. Ordem de construção e aceite
 
 1. Core com domínio, interface C e testes no Linux.
-2. Segurança: senha, recuperação, banco e anexos cifrados.
+2. Segurança: senha, recuperação, banco e fotos e arquivos cifrados.
 3. CLI completa sobre o core.
 4. Captura e organização no core; foto/print antes de vídeo/arquivo.
 5. Cópia de segurança e restauração sem duplicar.

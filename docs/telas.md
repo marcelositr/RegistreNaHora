@@ -1,15 +1,16 @@
 # Telas do RNH
 
-Descrição de cada tela como ela deve ser. Termos de tela propostos:
-**Registro** (não ocorrência), **Tipo** (não categoria),
-**Fotos e arquivos** (não anexos), **Cópia de segurança (backup)**.
+Descrição de cada tela como ela deve ser. Termos de tela aprovados por
+Marcelo em 2026-12-28: **Registro**, **Tipo**, **Fotos e arquivos**,
+**Cópia de segurança** e **Pendente/Resolvido**.
 
 ## 1. Primeiro uso
 
-Três telas curtas do tutorial (pular fácil), escolha da área de trabalho
-(leitura, entrega, técnico, fiscal, outro) que gera os tipos iniciais,
-criação da senha e código de recuperação para guardar, com confirmação.
-Sem cadastro, e-mail ou conta.
+Três telas curtas do tutorial (pular fácil), nome da pessoa/aparelho,
+escolha do papel (**Coletor**, **Central** ou **Ambos**, mudável depois),
+escolha da área de trabalho (leitura, entrega, técnico, fiscal, outro)
+que gera os tipos iniciais enxutos, criação da senha e código de
+recuperação para guardar, com confirmação. Sem cadastro, e-mail ou conta.
 
 ## 2. Bloqueio
 
@@ -52,15 +53,15 @@ outros registros do mesmo lugar.
 
 ## 6. Compartilhar
 
-Prévia do texto pronto e dos anexos que vão junto. Interruptor
+Prévia do texto pronto e das fotos e arquivos que vão junto. Interruptor
 "Incluir nome e telefone" desligado por padrão. Botão abre o
 compartilhar do Android (WhatsApp etc.).
 
 ## 7. Menu hambúrguer
 
 Cabeçalho com RNH e "Registre na Hora". Itens: Novo registro,
-Meus registros, Tipos, Cópia de segurança, Lixeira, Configurações,
-Tutorial, Sobre.
+Meus registros, Tipos, Central e aparelhos pareados, Cópia de segurança,
+Lixeira, Configurações, Tutorial, Sobre.
 
 ## 8. Tipos
 
@@ -90,11 +91,21 @@ manter foto original, lembrete de cópia de segurança.
 ## 12. Sobre
 
 RNH — Registre na Hora, "Viu, registrou, provou.", versão,
-privacidade em linguagem simples (sem internet, dados só no aparelho),
+privacidade em linguagem simples (sem nuvem; rede só local na
+sincronização acionada pela pessoa),
 licença AGPL-3.0 e link do repositório:
 https://github.com/marcelositr/RegistreNaHora
 
-## 13. Widget da tela inicial
+## 13. Central e aparelhos pareados
+
+Papel atual (Coletor/Central/Ambos), aparelhos pareados com nome,
+permissão de cada um (só enviar, só receber ou sincronizar), botão
+**Parear aparelho** mostrando QR code ou lendo QR/código, e **Sincronizar
+agora** na rede local. Na central, registros separados por coletor de
+origem, com busca em tudo ou filtro por pessoa. Revogar aparelho em um
+toque, com aviso do que já foi recebido continua lá.
+
+## 14. Widget da tela inicial
 
 Pequeno: botão Novo registro. Médio: Novo registro, Foto rápida,
 Buscar e quantidade de registros de hoje. Sem endereço, nome ou foto.

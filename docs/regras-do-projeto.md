@@ -8,12 +8,13 @@
 3. Privado por construção: senha + criptografia real + código de recuperação.
 4. Rápido no aparelho fraco: Android 8.0+, lista em lotes, miniatura leve.
 5. Achar e mandar em dois toques.
-6. Sem burocracia de administrar: backup é um arquivo que a pessoa guarda.
+6. Sem burocracia de administrar: cópia de segurança é um arquivo que a pessoa guarda;
+   sincronização só na rede local, sem servidor para cuidar.
 
 ## Nunca fazer sem ok explícito de Marcelo
 
-- Adicionar internet, conta, nuvem, analytics, anúncio ou assinatura.
-- Adicionar iOS/web ou framework multiplataforma.
+- Adicionar sincronização online, conta, nuvem, analytics, anúncio ou assinatura.
+- Adicionar iOS/web. Flutter é a GUI aprovada; outra GUI multiplataforma exige ok.
 - Inventar escopo, dependência ou funcionalidade.
 - Apagar dados/arquivos, fazer merge, abrir o repositório, publicar.
 - Transformar em sistema da empresa ou relatório formal.
@@ -27,7 +28,7 @@
 
 ## Metas do produto
 
-- Registrar ocorrência simples: < 30 s.
+- Registrar registro simples: < 30 s.
 - Achar registro antigo: < 10 s.
 - Compartilhar a partir do registro: 2 toques.
 - Abrir e estar pronto após destrancar: < 2 s.

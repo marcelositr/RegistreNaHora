@@ -11,7 +11,7 @@ foi decidido.
 | [decisoes.md](decisoes.md) | Decisões com data e motivo |
 | [regras-do-projeto.md](regras-do-projeto.md) | Princípios, proibições e como decidir |
 | [plano-de-acao.md](plano-de-acao.md) | Fases de construção com checklist |
-| [arquitetura.md](arquitetura.md) | Stack, dados, segurança, backup |
+| [arquitetura.md](arquitetura.md) | Stack, dados, segurança, cópia de segurança |
 | [interface.md](interface.md) | Navegação, tema, Material 3 |
 | [telas.md](telas.md) | Descrição de cada tela |
 | [glossario.md](glossario.md) | Termos do produto |

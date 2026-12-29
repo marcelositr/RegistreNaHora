@@ -1,6 +1,20 @@
-# Android / Gradle
-.gradle/
+# C++ / CMake
 build/
+cmake-build-*/
+CMakeCache.txt
+CMakeFiles/
+compile_commands.json
+*.o
+*.a
+*.so
+
+# Flutter / Dart / Android
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.gradle/
 app/build/
 local.properties
 *.iml
@@ -13,6 +27,10 @@ captures/
 *.jks
 *.keystore
 keystore.properties
+*.pem
+*.key
+.env
+.env.*
 
 # Sistema
 .DS_Store
