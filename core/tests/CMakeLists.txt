@@ -57,7 +57,7 @@ if(RNH_COM_SQLCIPHER)
             Threads::Threads)
     add_test(NAME tls_prova COMMAND rnh_tls_tests)
 
-    add_executable(rnh_cofre_tests test_cofre.cpp)
+    add_executable(rnh_cofre_tests test_cofre.cpp test_repositorio_sqlcipher.cpp)
     target_link_libraries(rnh_cofre_tests
         PRIVATE
             rnh::core

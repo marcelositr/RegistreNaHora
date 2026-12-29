@@ -48,6 +48,12 @@ Anexo Anexo::criar(Novo novo) {
     return Anexo(std::move(novo));
 }
 
+Anexo Anexo::restaurar(std::string id, Novo novo) {
+    Anexo anexo(std::move(novo));
+    anexo.id_ = std::move(id);
+    return anexo;
+}
+
 Anexo::Anexo(Novo novo)
     : id_(gerarId()), registroId_(std::move(novo.registroId)),
       nomeDoArquivo_(std::move(novo.nomeDoArquivo)),
@@ -61,6 +67,10 @@ const std::string& Anexo::nomeDoArquivo() const noexcept {
 }
 const std::string& Anexo::tipoMime() const noexcept { return tipoMime_; }
 std::size_t Anexo::tamanhoEmBytes() const noexcept { return tamanhoEmBytes_; }
+std::int64_t Anexo::criadoEm() const noexcept { return criadoEm_; }
+std::optional<int> Anexo::duracaoEmSegundos() const noexcept {
+    return duracaoEmSegundos_;
+}
 bool Anexo::ehFoto() const noexcept { return tipoMime_.starts_with("image/"); }
 bool Anexo::ehVideo() const noexcept { return tipoMime_.starts_with("video/"); }
 

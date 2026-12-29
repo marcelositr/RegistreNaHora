@@ -37,6 +37,17 @@ public:
 
     static Registro criar(Novo novo);
 
+    // Reconstitui do banco/cópia com todos os campos, sem gerar id novo.
+    struct Completo {
+        std::string id;
+        Novo novo;
+        std::optional<std::int64_t> editadoEm;
+        std::optional<std::string> editadoPor;
+        std::optional<bool> pendente;
+        std::optional<std::int64_t> foiParaLixeiraEm;
+    };
+    static Registro restaurar(Completo completo);
+
     [[nodiscard]] const std::string& id() const noexcept;
     [[nodiscard]] const Endereco& endereco() const noexcept;
     [[nodiscard]] const std::string& tipo() const noexcept;
