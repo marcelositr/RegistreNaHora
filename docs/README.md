@@ -20,3 +20,4 @@ foi decidido.
 Regra de manutenção: etapa terminada atualiza `estado-atual.md` e o
 checklist; decisão nova entra em `decisoes.md`. Documento velho é pior
 que documento nenhum.
+| [proposta-final.md](proposta-final.md) | Proposta profissional revisada: segurança, engenharia e acabamento |

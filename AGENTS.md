@@ -1,7 +1,7 @@
 # AGENTS.md — instruções para qualquer AI neste repositório
 
-Você está trabalhando no **RegistreNaHora**, app Android de captura rápida de
-ocorrências em campo. Antes de escrever código ou propor qualquer coisa,
+Você está trabalhando no **RegistreNaHora (RNH)**, captura rápida de
+ocorrências em campo: core C++20 + CLI, GUI Flutter opcional. Antes de escrever código ou propor qualquer coisa,
 leia nesta ordem:
 
 1. `docs/estado-atual.md` — onde o projeto está e qual é o próximo passo.
@@ -10,6 +10,8 @@ leia nesta ordem:
 4. `docs/regras-do-projeto.md` — o que nunca fazer e como decidir.
 5. `docs/plano-de-acao.md` — fases e checklist de construção.
 6. `docs/padroes-de-codigo.md` — Clean Code, POO e comentários. Contrato.
+7. `docs/proposta-final.md` — proposta profissional: segurança red/blue,
+   engenharia, reprodutibilidade e acabamento.
 
 ## Foco (não perder)
 
