@@ -3,22 +3,23 @@
 #include "rnh/normalizador_de_rua.hpp"
 
 #include <stdexcept>
+#include <string_view>
 #include <utility>
 
 namespace rnh {
 namespace {
 
-std::string aparar(std::string texto) {
+std::string aparar(std::string_view texto) {
     const auto inicio = texto.find_first_not_of(" \t\r\n");
     if (inicio == std::string::npos) {
         return {};
     }
     const auto fim = texto.find_last_not_of(" \t\r\n");
-    return texto.substr(inicio, fim - inicio + 1);
+    return std::string(texto.substr(inicio, fim - inicio + 1));
 }
 
 std::string exigirPreenchido(std::string texto, const char* campo) {
-    std::string aparado = aparar(std::move(texto));
+    std::string aparado = aparar(texto);
     if (aparado.empty()) {
         throw std::invalid_argument(std::string(campo) + " não pode ser vazio");
     }
@@ -40,7 +41,7 @@ const std::string& Endereco::numero() const noexcept {
 }
 
 std::string Endereco::ruaNormalizada() const {
-    return NormalizadorDeRua{}.normalizar(rua_);
+    return NormalizadorDeRua::normalizar(rua_);
 }
 
 } // namespace rnh

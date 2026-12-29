@@ -13,22 +13,24 @@ namespace {
 // normalizar para comparação nunca pode destruir informação em silêncio.
 char letraSemAcento(unsigned char segundoByte) {
     // Faixa U+00C0..U+00FF em UTF-8: 0xC3 seguido de 0x80..0xBF.
-    if (segundoByte >= 0x80 && segundoByte <= 0x85) return 'a';
-    if (segundoByte == 0x87) return 'c';
-    if (segundoByte >= 0x88 && segundoByte <= 0x8B) return 'e';
-    if (segundoByte >= 0x8C && segundoByte <= 0x8F) return 'i';
-    if (segundoByte == 0x91) return 'n';
-    if (segundoByte >= 0x92 && segundoByte <= 0x96) return 'o';
-    if (segundoByte >= 0x99 && segundoByte <= 0x9C) return 'u';
-    if (segundoByte == 0x9D) return 'y';
-    if (segundoByte >= 0xA0 && segundoByte <= 0xA5) return 'a';
-    if (segundoByte == 0xA7) return 'c';
-    if (segundoByte >= 0xA8 && segundoByte <= 0xAB) return 'e';
-    if (segundoByte >= 0xAC && segundoByte <= 0xAF) return 'i';
-    if (segundoByte == 0xB1) return 'n';
-    if (segundoByte >= 0xB2 && segundoByte <= 0xB6) return 'o';
-    if (segundoByte >= 0xB9 && segundoByte <= 0xBC) return 'u';
-    if (segundoByte == 0xBD || segundoByte == 0xBF) return 'y';
+    struct Faixa {
+        unsigned char inicio;
+        unsigned char fim;
+        char letra;
+    };
+    static constexpr std::array<Faixa, 17> faixas{{
+        {0x80, 0x85, 'a'}, {0x87, 0x87, 'c'}, {0x88, 0x8B, 'e'},
+        {0x8C, 0x8F, 'i'}, {0x91, 0x91, 'n'}, {0x92, 0x96, 'o'},
+        {0x99, 0x9C, 'u'}, {0x9D, 0x9D, 'y'}, {0xA0, 0xA5, 'a'},
+        {0xA7, 0xA7, 'c'}, {0xA8, 0xAB, 'e'}, {0xAC, 0xAF, 'i'},
+        {0xB1, 0xB1, 'n'}, {0xB2, 0xB6, 'o'}, {0xB9, 0xBC, 'u'},
+        {0xBD, 0xBD, 'y'}, {0xBF, 0xBF, 'y'},
+    }};
+    for (const Faixa& faixa : faixas) {
+        if (segundoByte >= faixa.inicio && segundoByte <= faixa.fim) {
+            return faixa.letra;
+        }
+    }
     return '\0';
 }
 
@@ -59,7 +61,7 @@ std::string expandirAbreviacaoInicial(const std::string& texto) {
 
 } // namespace
 
-std::string NormalizadorDeRua::normalizar(std::string_view rua) const {
+std::string NormalizadorDeRua::normalizar(std::string_view rua) {
     std::string resultado;
     resultado.reserve(rua.size());
     bool ultimoFoiEspaco = true; // também remove espaço do começo

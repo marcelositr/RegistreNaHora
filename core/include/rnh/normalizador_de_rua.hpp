@@ -15,7 +15,7 @@ namespace rnh {
  */
 class NormalizadorDeRua {
 public:
-    [[nodiscard]] std::string normalizar(std::string_view rua) const;
+    [[nodiscard]] static std::string normalizar(std::string_view rua);
 };
 
 } // namespace rnh

@@ -21,7 +21,7 @@ rnh_status rnh_normalizar_rua(const char* entrada,
 
     try {
         const std::string normalizada =
-            rnh::NormalizadorDeRua{}.normalizar(entrada);
+            rnh::NormalizadorDeRua::normalizar(entrada);
         const std::size_t necessario = normalizada.size() + 1;
         *tamanho_necessario = necessario;
 
