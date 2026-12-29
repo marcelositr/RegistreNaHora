@@ -30,11 +30,14 @@ por Marcelo.
 
 ## Marco 1 — produto pessoal utilizável
 
-- [ ] 6. Captura e organização no core: rua com autopreenchimento
+- [x] 6. Captura e organização no core: rua com autopreenchimento
       normalizado, número livre, tipos ordenáveis, descrição,
       nome/telefone/bairro opcionais, data/hora, GPS opcional,
       foto/print, busca, lista em lotes, histórico do endereço,
-      origem/autoria e lixeira.
+      origem/autoria e lixeira. Verde em 2026-12-29: 17/17 testes
+      no Gentoo (registro, tipos por área, busca em lotes,
+      autopreenchimento, histórico, lixeira 30 dias, anexos com
+      limites e texto de compartilhar).
 - [ ] 7. Segurança: senha com Argon2id do OpenSSL, código de
       recuperação, banco e fotos cifrados, bloqueio configurável.
       Dado real só depois deste item e do próximo.

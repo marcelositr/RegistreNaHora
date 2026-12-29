@@ -48,10 +48,11 @@ Atualizado em 2026-12-29.
 
 ## Próximo passo
 
-Merge da branch `fase-05-tls` na `main` com aprovação de Marcelo,
-fechando o marco 0 (resta só a prova Windows do item 3, quando
-houver máquina com Visual Studio). Depois, marco 1: produto
-pessoal utilizável. CI remota só depois que o repositório ficar
+Merge da branch `fase-06-captura` na `main` com aprovação de
+Marcelo. Marco 0 fechado e mergeado (PR #4, `dad1004`; resta só a
+prova Windows do item 3). Item 6 do marco 1 verde em 2026-12-29
+(17/17). Depois, item 7: segurança (Argon2id, recuperação, banco
+e fotos cifrados). CI remota só depois que o repositório ficar
 público.
 
 ## Pendências de decisão
