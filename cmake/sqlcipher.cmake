@@ -29,6 +29,7 @@ ExternalProject_Add(rnh_openssl
         no-shared no-tests no-module
     BUILD_COMMAND make -j2 build_libs
     INSTALL_COMMAND make install_dev
+    BUILD_BYPRODUCTS ${RNH_DEPS_PREFIX}/openssl/lib/libcrypto.a
     BUILD_IN_SOURCE 1)
 
 # Defines obrigatórios da documentação oficial do SQLCipher:
@@ -51,6 +52,7 @@ ExternalProject_Add(rnh_sqlcipher
         --with-tempstore=yes
     BUILD_COMMAND make -j2 libsqlite3.la
     INSTALL_COMMAND make install
+    BUILD_BYPRODUCTS ${RNH_DEPS_PREFIX}/sqlcipher/lib/libsqlite3.a
     BUILD_IN_SOURCE 0)
 
 # O CMake exige que diretório de include de alvo importado exista já
