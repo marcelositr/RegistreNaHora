@@ -126,6 +126,8 @@ class TelaDePrimeiroUso extends StatefulWidget {
 class _TelaDePrimeiroUsoState extends State<TelaDePrimeiroUso> {
   final _nome = TextEditingController();
   final _senha = TextEditingController();
+  final _confirmar = TextEditingController();
+  bool _mostrarSenha = false;
   String _area = 'leitura';
   String? _codigo;
 
@@ -145,6 +147,34 @@ class _TelaDePrimeiroUsoState extends State<TelaDePrimeiroUso> {
               SelectableText(_codigo!,
                   style: Theme.of(context).textTheme.headlineSmall,
                   textAlign: TextAlign.center),
+              const SizedBox(height: 24),
+              OutlinedButton.icon(
+                icon: const Icon(Icons.copy),
+                label: const Text('Copiar código'),
+                onPressed: () =>
+                    Clipboard.setData(ClipboardData(text: _codigo!)),
+              ),
+              OutlinedButton.icon(
+                icon: const Icon(Icons.share),
+                label: const Text('Compartilhar código'),
+                onPressed: () => SharePlus.instance.share(ShareParams(
+                    text: 'Código de recuperação do RNH: $_codigo')),
+              ),
+              OutlinedButton.icon(
+                icon: const Icon(Icons.save),
+                label: const Text('Guardar em arquivo .txt'),
+                onPressed: () async {
+                  final documentos =
+                      await getApplicationDocumentsDirectory();
+                  final arquivo =
+                      File('${documentos.path}/codigo-rnh.txt');
+                  await arquivo.writeAsString(
+                      'Código de recuperação do RNH\n$_codigo\n');
+                  await SharePlus.instance.share(ShareParams(
+                      files: [XFile(arquivo.path)],
+                      text: 'Código de recuperação do RNH'));
+                },
+              ),
               const Spacer(),
               FilledButton(
                   onPressed: widget.aoTerminar,
@@ -187,10 +217,24 @@ class _TelaDePrimeiroUsoState extends State<TelaDePrimeiroUso> {
           const SizedBox(height: 16),
           TextField(
             controller: _senha,
-            obscureText: true,
-            decoration: const InputDecoration(
-                labelText: 'Senha do app',
-                helperText: 'É ela que cifra tudo.'),
+            obscureText: !_mostrarSenha,
+            decoration: InputDecoration(
+              labelText: 'Senha do app',
+              helperText: 'É ela que cifra tudo.',
+              suffixIcon: IconButton(
+                icon: Icon(_mostrarSenha
+                    ? Icons.visibility_off
+                    : Icons.visibility),
+                onPressed: () =>
+                    setState(() => _mostrarSenha = !_mostrarSenha),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _confirmar,
+            obscureText: !_mostrarSenha,
+            decoration: const InputDecoration(labelText: 'Repita a senha'),
           ),
           const SizedBox(height: 24),
           FilledButton(
@@ -198,6 +242,11 @@ class _TelaDePrimeiroUsoState extends State<TelaDePrimeiroUso> {
               if (_nome.text.trim().isEmpty || _senha.text.length < 4) {
                 ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
                     content: Text('Nome e senha de pelo menos 4 letras.')));
+                return;
+              }
+              if (_senha.text != _confirmar.text) {
+                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                    content: Text('As senhas não batem. Confere aí.')));
                 return;
               }
               final codigo =
@@ -231,6 +280,7 @@ class TelaDeBloqueio extends StatefulWidget {
 class _TelaDeBloqueioState extends State<TelaDeBloqueio> {
   final _senha = TextEditingController();
   bool _errada = false;
+  bool _mostrarSenha = false;
 
   void _tentar() => setState(() => _errada = !widget.aoDestrancar(_senha.text));
 
@@ -250,12 +300,19 @@ class _TelaDeBloqueioState extends State<TelaDeBloqueio> {
             const SizedBox(height: 32),
             TextField(
               controller: _senha,
-              obscureText: true,
+              obscureText: !_mostrarSenha,
               autofocus: true,
               onSubmitted: (_) => _tentar(),
               decoration: InputDecoration(
                 labelText: 'Senha',
                 errorText: _errada ? 'Senha errada' : null,
+                suffixIcon: IconButton(
+                  icon: Icon(_mostrarSenha
+                      ? Icons.visibility_off
+                      : Icons.visibility),
+                  onPressed: () =>
+                      setState(() => _mostrarSenha = !_mostrarSenha),
+                ),
               ),
             ),
             const SizedBox(height: 16),
@@ -351,9 +408,9 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
                 _mostrarTexto(
                     context,
                     'Tutorial',
-                    '1. Rua, número e tipo: salvou.\n'
+                    '1. Logradouro, número e tipo: salvou.\n'
                         '2. Foto do talão ou do portão entra no registro.\n'
-                        '3. Para achar depois, busque pela rua.\n'
+                        '3. Para achar depois, busque pelo logradouro.\n'
                         '4. Compartilhar manda o texto pronto pro WhatsApp.\n'
                         '5. Faça cópia de segurança de vez em quando.');
               },
@@ -459,7 +516,7 @@ class _TelaDeCapturaState extends State<TelaDeCaptura> {
       children: [
         TextField(
           controller: _rua,
-          decoration: const InputDecoration(labelText: 'Rua'),
+          decoration: const InputDecoration(labelText: 'Logradouro (Rua, Av., Pça...)'),
           onChanged: (texto) =>
               setState(() => _sugestoes = widget.core.sugerirRuas(texto)),
         ),
@@ -504,9 +561,19 @@ class _TelaDeCapturaState extends State<TelaDeCaptura> {
                 icon: const Icon(Icons.photo_camera),
                 label: Text(_foto.isEmpty ? 'Foto' : 'Foto pronta ✓'),
                 onPressed: () async {
-                  final imagem =
-                      await ImagePicker().pickImage(source: ImageSource.camera);
-                  if (imagem != null) setState(() => _foto = imagem.path);
+                  try {
+                    final imagem = await ImagePicker().pickImage(
+                        source: ImageSource.camera,
+                        maxWidth: 1600,
+                        imageQuality: 80);
+                    if (imagem != null) setState(() => _foto = imagem.path);
+                  } catch (_) {
+                    if (mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                              content: Text('A câmera não respondeu.')));
+                    }
+                  }
                 },
               ),
             ),
@@ -516,9 +583,19 @@ class _TelaDeCapturaState extends State<TelaDeCaptura> {
                 icon: const Icon(Icons.photo_library),
                 label: const Text('Galeria/Print'),
                 onPressed: () async {
-                  final imagem = await ImagePicker()
-                      .pickImage(source: ImageSource.gallery);
-                  if (imagem != null) setState(() => _foto = imagem.path);
+                  try {
+                    final imagem = await ImagePicker().pickImage(
+                        source: ImageSource.gallery,
+                        maxWidth: 1600,
+                        imageQuality: 80);
+                    if (imagem != null) setState(() => _foto = imagem.path);
+                  } catch (_) {
+                    if (mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                              content: Text('A galeria não respondeu.')));
+                    }
+                  }
                 },
               ),
             ),
@@ -556,7 +633,7 @@ class _TelaDeCapturaState extends State<TelaDeCaptura> {
         _numero.text.trim().isEmpty ||
         _tipo == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Rua, número e tipo são o mínimo.')));
+          const SnackBar(content: Text('Logradouro, número e tipo são o mínimo.')));
       return;
     }
     final ok = widget.core.novo(_rua.text.trim(), _numero.text.trim(), _tipo!,
@@ -594,7 +671,7 @@ class _TelaDeRegistrosState extends State<TelaDeRegistros> {
         Padding(
           padding: const EdgeInsets.all(16),
           child: SearchBar(
-            hintText: 'Buscar rua, número, tipo...',
+            hintText: 'Buscar logradouro, número, tipo...',
             onChanged: (texto) => setState(() => _busca = texto),
           ),
         ),
