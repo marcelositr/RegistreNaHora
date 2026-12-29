@@ -24,4 +24,27 @@ else()
 endif()
 
 include(Catch)
-catch_discover_tests(rnh_core_tests)
+# Descobrir testes executa o binário: em compilação cruzada (Android)
+# ele não roda no host, então a descoberta só vale fora dela.
+if(NOT ANDROID)
+    catch_discover_tests(rnh_core_tests)
+endif()
+
+if(RNH_COM_SQLCIPHER)
+    include(${CMAKE_SOURCE_DIR}/cmake/sqlcipher.cmake)
+    find_package(Threads REQUIRED)
+
+    add_executable(rnh_sqlcipher_tests test_sqlcipher.cpp)
+    target_link_libraries(rnh_sqlcipher_tests
+        PRIVATE
+            rnh_sqlcipher_lib
+            rnh_crypto_lib
+            Catch2::Catch2WithMain
+            ${CMAKE_DL_LIBS}
+            Threads::Threads)
+    if(ANDROID)
+        # SQLCipher loga via __android_log_print no Android.
+        target_link_libraries(rnh_sqlcipher_tests PRIVATE log)
+    endif()
+    add_test(NAME sqlcipher_prova COMMAND rnh_sqlcipher_tests)
+endif()

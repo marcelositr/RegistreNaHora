@@ -11,7 +11,8 @@ Atualizado em 2026-12-28.
   auditado em 2026-12-28, com termos e decisões uniformizados.
 - Protótipo descartável "Caderno de Campo" serviu para validar o fluxo;
   **não é o produto** e não deve ser compartilhado (dados pessoais).
-- Marco 0, item 2 fechado na branch `fase-02-core`: esqueleto do core
+- Marco 0, item 2 fechado e mergeado na `main` (PR #1, merge
+  `dcd17e9`): esqueleto do core
   C++20 com domínio inicial (`Endereco` com tipos próprios `Rua` e
   `Numero`, `NormalizadorDeRua`), ABI C pequena, testes Catch2 e
   presets CMake. Verificação local rodada por Marcelo no `penguin` em
@@ -29,9 +30,14 @@ Atualizado em 2026-12-28.
 
 ## Próximo passo
 
-PR da `fase-02-core` para a `main`, com merge aprovado por Marcelo.
-Depois, item 3 do marco 0: provar SQLCipher do fonte com OpenSSL.
-CI remota só depois que o repositório ficar público.
+Item 3 do marco 0, na branch `fase-03-sqlcipher`: provas Linux e
+Android verdes em 2026-12-29 (SQLCipher 4.22.0 + OpenSSL 3.5.10
+estáticos do fonte; Linux 8/8 testes no penguin; Android
+armeabi-v7a com NDK r28c rodando no Galaxy A01 de rota, 15
+asserções, abrindo com a chave certa e rejeitando a errada).
+Falta a prova Windows (MSVC) para fechar o item. CI remota só
+depois que o
+repositório ficar público.
 
 ## Pendências de decisão
 
