@@ -203,7 +203,9 @@ std::string codigoDeConfirmacao(const std::string& impressaoDoColetor,
     EVP_Digest(material.data(), material.size(), resumo.data(), &tamanho,
         EVP_sha256(), nullptr);
     const unsigned numero = (static_cast<unsigned>(resumo[0]) << 24 |
-                                resumo[1] << 16 | resumo[2] << 8 | resumo[3]) %
+                                static_cast<unsigned>(resumo[1]) << 16 |
+                                static_cast<unsigned>(resumo[2]) << 8 |
+                                static_cast<unsigned>(resumo[3])) %
                             1000000;
     char codigo[16];
     std::snprintf(
