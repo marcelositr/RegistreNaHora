@@ -97,8 +97,6 @@ const std::string& IdentidadeDoAparelho::impressaoDigital() const noexcept {
     return impl_->impressaoDigital;
 }
 
-} // namespace rnh
-
 std::string IdentidadeDoAparelho::exportar() const {
     BIO* bio = BIO_new(BIO_s_mem());
     exigir(bio != nullptr, "falha ao exportar identidade");
@@ -125,3 +123,5 @@ IdentidadeDoAparelho IdentidadeDoAparelho::importar(
     impl->impressaoDigital = impressaoDigitalDe(impl->certificado);
     return IdentidadeDoAparelho(std::move(impl));
 }
+
+} // namespace rnh
