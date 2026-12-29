@@ -10,14 +10,15 @@
 #include <filesystem>
 #include <fstream>
 #include <iostream>
-#include <sstream>
 #include <map>
+#include <sstream>
 #include <string>
+#include <thread>
 #include <vector>
 
 #include "rnh/compartilhar.hpp"
-#include "rnh/rede_local.hpp"
 #include "rnh/copia_de_seguranca.hpp"
+#include "rnh/rede_local.hpp"
 #include "rnh/repositorio_sqlcipher.hpp"
 
 namespace fs = std::filesystem;
@@ -298,37 +299,64 @@ int copia(Sessao& sessao, const std::vector<std::string>& args) {
     throw std::runtime_error("uso: rnh copia criar|restaurar <arquivo>");
 }
 
-
 int parear(Sessao& sessao, const Opcoes& opcoes) {
     RedeLocal rede(sessao.pasta, sessao.chave, sessao.repositorio);
     auto eu = rede.identidade();
-    std::cout << "Este aparelho: " << eu.nome() << "\nImpressão digital: "
-              << eu.impressaoDigital() << "\n";
+    std::cout << "Este aparelho: " << eu.nome()
+              << "\nImpressão digital: " << eu.impressaoDigital() << "\n";
     if (opcoes.count("nome") && opcoes.count("impressao")) {
         rede.parear(opcoes.at("nome"), opcoes.at("impressao"));
         std::cout << "Pareado com " << opcoes.at("nome") << ".\n";
     } else {
-        std::cout << "Para parear: rnh parear --nome \"PC\" --impressao <digital do outro>\n";
+        std::cout << "Para parear: rnh parear --nome \"PC\" --impressao "
+                     "<digital do outro>\n";
         for (const auto& [nome, impressao] : rede.pares()) {
-            std::cout << "  pareado: " << nome << " (" << impressao.substr(0, 12) << "...)\n";
+            std::cout << "  pareado: " << nome << " ("
+                      << impressao.substr(0, 12) << "...)\n";
         }
     }
     return 0;
 }
 
 int central(Sessao& sessao, const Opcoes& opcoes) {
-    const int porta = opcoes.count("porta") ? std::stoi(opcoes.at("porta")) : 47878;
+    const int porta =
+        opcoes.count("porta") ? std::stoi(opcoes.at("porta")) : 47878;
     RedeLocal rede(sessao.pasta, sessao.chave, sessao.repositorio);
     auto eu = rede.identidade();
     const int escuta = rede.escutar(porta);
-    std::cout << "Central escutando na porta " << porta << " (impressão "
-              << eu.impressaoDigital().substr(0, 12)
-              << "...). Ctrl+C para parar.\n" << std::flush;
+    std::thread anuncio([&rede, porta] {
+        try {
+            rede.responderDescoberta(porta);
+        } catch (...) {
+        }
+    });
+    anuncio.detach();
+    std::cout << "Central \"" << eu.nome() << "\" escutando na porta " << porta
+              << ". No celular: Central e aparelhos > Buscar central. "
+                 "Ctrl+C para parar.\n"
+              << std::flush;
     while (true) {
         try {
-            const auto [enviados, recebidos] = rede.atenderUmaVez(escuta);
-            std::cout << "Sincronizado: enviei " << enviados << ", recebi "
-                      << recebidos << " registro(s).\n" << std::flush;
+            const auto resultado = rede.atenderUmaVez(
+                escuta, [](const std::string& nome, const std::string& codigo) {
+                    std::cout
+                        << "\nParear com \"" << nome << "\"? Código: " << codigo
+                        << "\nConfira se o celular mostra o mesmo código. "
+                           "Confirmar? [s/N] "
+                        << std::flush;
+                    std::string resposta;
+                    std::getline(std::cin, resposta);
+                    return resposta == "s" || resposta == "S";
+                });
+            if (resultado.pareamento) {
+                std::cout << "Pareado com " << resultado.nomeDoAparelho << ".\n"
+                          << std::flush;
+            } else {
+                std::cout << "Sincronizado com " << resultado.nomeDoAparelho
+                          << ": enviei " << resultado.enviados << ", recebi "
+                          << resultado.recebidos << " registro(s).\n"
+                          << std::flush;
+            }
         } catch (const std::exception& erro) {
             std::cerr << "tentativa recusada: " << erro.what() << "\n";
         }
@@ -336,12 +364,15 @@ int central(Sessao& sessao, const Opcoes& opcoes) {
 }
 
 int sincronizar(Sessao& sessao, const Opcoes& opcoes) {
-    const int porta = opcoes.count("porta") ? std::stoi(opcoes.at("porta")) : 47878;
+    const int porta =
+        opcoes.count("porta") ? std::stoi(opcoes.at("porta")) : 47878;
     RedeLocal rede(sessao.pasta, sessao.chave, sessao.repositorio);
     const auto [enviados, recebidos] =
-        rede.sincronizarCom(exigir(opcoes, "endereco"), porta);
-    std::cout << "Sincronizado: enviei " << enviados << ", recebi "
-              << recebidos << " registro(s).\n";
+        opcoes.count("endereco")
+            ? rede.sincronizarCom(opcoes.at("endereco"), porta)
+            : rede.sincronizarAutomatico(porta);
+    std::cout << "Sincronizado: enviei " << enviados << ", recebi " << recebidos
+              << " registro(s).\n";
     return 0;
 }
 
@@ -356,7 +387,8 @@ void ajuda() {
            " [--telefone X]\n"
            "  rnh listar [texto]     rnh buscar <texto>\n"
            "  rnh mostrar <id>       rnh tipos\n"
-           "  rnh copia criar <arquivo>   rnh copia restaurar <arquivo>\n";
+           "  rnh copia criar <arquivo>   rnh copia restaurar <arquivo>\n"
+           "  rnh central                 rnh sincronizar [--endereco IP]\n";
 }
 
 } // namespace

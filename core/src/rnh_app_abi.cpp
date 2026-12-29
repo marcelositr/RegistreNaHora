@@ -25,6 +25,7 @@ struct App {
     Bytes chave;
     std::string senha;
     RepositorioSqlCipher repositorio;
+    std::optional<PareamentoEmCurso> pareamento;
 
     App(fs::path pasta_, Bytes chave_, std::string senha_)
         : pasta(std::move(pasta_)), chave(std::move(chave_)),
@@ -475,7 +476,6 @@ int rnh_copia_restaurar(void* app, const char* caminho) {
     }
 }
 
-
 char* rnh_impressao(void* app) {
     try {
         auto* sessao = static_cast<App*>(app);
@@ -518,8 +518,75 @@ char* rnh_sincronizar(void* app, const char* endereco) {
         RedeLocal rede(sessao->pasta, sessao->chave, sessao->repositorio);
         const auto [enviados, recebidos] =
             rede.sincronizarCom(campo(endereco), 47878);
-        return duplicar(std::to_string(enviados) + " " +
-                        std::to_string(recebidos));
+        return duplicar(
+            std::to_string(enviados) + " " + std::to_string(recebidos));
+    } catch (const std::exception& erro) {
+        return duplicar(std::string("erro: ") + erro.what());
+    }
+}
+
+// Centrais achadas na rede: linhas nome, endereço, impressão.
+char* rnh_buscar_centrais(void* app) {
+    try {
+        auto* sessao = static_cast<App*>(app);
+        RedeLocal rede(sessao->pasta, sessao->chave, sessao->repositorio);
+        std::string texto;
+        for (const CentralEncontrada& central : rede.buscarCentrais(47878)) {
+            texto += central.nome + "\t" + central.endereco + "\t" +
+                     central.impressao + "\n";
+        }
+        return duplicar(texto);
+    } catch (const std::exception& erro) {
+        return duplicar(std::string("erro: ") + erro.what());
+    }
+}
+
+// Começa o pareamento e devolve o código de 6 dígitos (ou "erro: ...").
+char* rnh_iniciar_pareamento(
+    void* app, const char* nome, const char* endereco, const char* impressao) {
+    try {
+        auto* sessao = static_cast<App*>(app);
+        RedeLocal rede(sessao->pasta, sessao->chave, sessao->repositorio);
+        sessao->pareamento = rede.iniciarPareamento(
+            { campo(nome), campo(endereco), campo(impressao) }, 47878);
+        return duplicar(sessao->pareamento->codigo);
+    } catch (const std::exception& erro) {
+        return duplicar(std::string("erro: ") + erro.what());
+    }
+}
+
+char* rnh_confirmar_pareamento(void* app) {
+    try {
+        auto* sessao = static_cast<App*>(app);
+        if (!sessao->pareamento)
+            return duplicar("erro: nenhum pareamento em curso");
+        RedeLocal rede(sessao->pasta, sessao->chave, sessao->repositorio);
+        rede.confirmarPareamento(*sessao->pareamento);
+        sessao->pareamento.reset();
+        return duplicar("ok");
+    } catch (const std::exception& erro) {
+        static_cast<App*>(app)->pareamento.reset();
+        return duplicar(std::string("erro: ") + erro.what());
+    }
+}
+
+void rnh_cancelar_pareamento(void* app) {
+    auto* sessao = static_cast<App*>(app);
+    if (sessao->pareamento) {
+        RedeLocal rede(sessao->pasta, sessao->chave, sessao->repositorio);
+        rede.cancelarPareamento(*sessao->pareamento);
+        sessao->pareamento.reset();
+    }
+}
+
+// Acha a central pareada na rede e sincroniza, sem endereço digitado.
+char* rnh_sincronizar_automatico(void* app) {
+    try {
+        auto* sessao = static_cast<App*>(app);
+        RedeLocal rede(sessao->pasta, sessao->chave, sessao->repositorio);
+        const auto [enviados, recebidos] = rede.sincronizarAutomatico(47878);
+        return duplicar(
+            std::to_string(enviados) + " " + std::to_string(recebidos));
     } catch (const std::exception& erro) {
         return duplicar(std::string("erro: ") + erro.what());
     }
