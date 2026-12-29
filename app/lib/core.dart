@@ -216,6 +216,24 @@ class Core {
               'rnh_trocar_senha')(_app, a, n) ==
           0));
 
+  bool excluir(String id) => id.comUtf8((i) =>
+      _lib.lookupFunction<_Copia, int Function(Pointer<Void>, Pointer<Utf8>)>(
+          'rnh_excluir')(_app, i) ==
+      0);
+
+  bool restaurar(String id) => id.comUtf8((i) =>
+      _lib.lookupFunction<_Copia, int Function(Pointer<Void>, Pointer<Utf8>)>(
+          'rnh_restaurar')(_app, i) ==
+      0);
+
+  List<List<String>> lixeira() => _ler(_lib
+          .lookupFunction<_Texto, Pointer<Utf8> Function(Pointer<Void>)>(
+              'rnh_lixeira')(_app))
+      .split('\n')
+      .where((l) => l.isNotEmpty)
+      .map((l) => l.split('\t'))
+      .toList();
+
   bool copiaCriar(String caminho) => caminho.comUtf8((c) =>
       _lib.lookupFunction<_Copia, int Function(Pointer<Void>, Pointer<Utf8>)>(
               'rnh_copia_criar')(_app, c) ==
