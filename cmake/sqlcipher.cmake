@@ -34,7 +34,7 @@ if(ANDROID)
         "CC=${RNH_NDK_BIN}/armv7a-linux-androideabi26-clang"
         "AR=${RNH_NDK_BIN}/llvm-ar"
         "RANLIB=${RNH_NDK_BIN}/llvm-ranlib"
-        "LDFLAGS=${RNH_DEPS_PREFIX}/openssl/lib/libcrypto.a -ldl -lm")
+        "LDFLAGS=${RNH_DEPS_PREFIX}/openssl/lib/libcrypto.a -ldl -lm -llog")
     set(RNH_SQLCIPHER_HOST --host=arm-linux-androideabi)
     set(RNH_CRYPTO_LIB ${RNH_DEPS_PREFIX}/openssl/lib/libcrypto.a)
 else()

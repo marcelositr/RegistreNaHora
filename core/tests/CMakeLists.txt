@@ -38,5 +38,9 @@ if(RNH_COM_SQLCIPHER)
             Catch2::Catch2WithMain
             ${CMAKE_DL_LIBS}
             Threads::Threads)
+    if(ANDROID)
+        # SQLCipher loga via __android_log_print no Android.
+        target_link_libraries(rnh_sqlcipher_tests PRIVATE log)
+    endif()
     add_test(NAME sqlcipher_prova COMMAND rnh_sqlcipher_tests)
 endif()
