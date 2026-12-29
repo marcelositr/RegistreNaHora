@@ -42,6 +42,16 @@ std::string exigirPreenchido(std::string texto, const char* campo) {
 
 Registro Registro::criar(Novo novo) { return Registro(std::move(novo)); }
 
+Registro Registro::restaurar(Completo completo) {
+    Registro registro(std::move(completo.novo));
+    registro.id_ = std::move(completo.id);
+    registro.editadoEm_ = completo.editadoEm;
+    registro.editadoPor_ = std::move(completo.editadoPor);
+    registro.pendente_ = completo.pendente;
+    registro.foiParaLixeiraEm_ = completo.foiParaLixeiraEm;
+    return registro;
+}
+
 Registro::Registro(Novo novo)
     : id_(gerarId()), endereco_(std::move(novo.endereco)),
       tipo_(exigirPreenchido(std::move(novo.tipo), "tipo")),

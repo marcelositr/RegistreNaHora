@@ -30,12 +30,15 @@ public:
     };
 
     static Anexo criar(Novo novo);
+    static Anexo restaurar(std::string id, Novo novo);
 
     [[nodiscard]] const std::string& id() const noexcept;
     [[nodiscard]] const std::string& registroId() const noexcept;
     [[nodiscard]] const std::string& nomeDoArquivo() const noexcept;
     [[nodiscard]] const std::string& tipoMime() const noexcept;
     [[nodiscard]] std::size_t tamanhoEmBytes() const noexcept;
+    [[nodiscard]] std::int64_t criadoEm() const noexcept;
+    [[nodiscard]] std::optional<int> duracaoEmSegundos() const noexcept;
     [[nodiscard]] bool ehFoto() const noexcept;
     [[nodiscard]] bool ehVideo() const noexcept;
 

@@ -38,9 +38,12 @@ por Marcelo.
       no Gentoo (registro, tipos por área, busca em lotes,
       autopreenchimento, histórico, lixeira 30 dias, anexos com
       limites e texto de compartilhar).
-- [ ] 7. Segurança: senha com Argon2id do OpenSSL, código de
+- [x] 7. Segurança: senha com Argon2id do OpenSSL, código de
       recuperação, banco e fotos cifrados, bloqueio configurável.
-      Dado real só depois deste item e do próximo.
+      Dado real só depois deste item e do próximo. Verde em
+      2026-12-29 (19/19): cofre Argon2id + recuperação, banco
+      SQLCipher com a chave do cofre, anexo cifrado, bloqueio por
+      inatividade e espera crescente.
 - [ ] 8. Cópia de segurança/restauração cifrada sem duplicar + lembrete.
 - [ ] 9. CLI `rnh`: novo, buscar, listar, mostrar, tipos, cópia.
 - [ ] 10. GUI Android: Material 3, captura limpa, menu hambúrguer,

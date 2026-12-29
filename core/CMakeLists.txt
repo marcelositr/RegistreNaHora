@@ -6,6 +6,7 @@ add_library(rnh_core STATIC
     src/repositorio_em_memoria.cpp
     src/anexo.cpp
     src/compartilhar.cpp
+    src/politica_de_bloqueio.cpp
     src/rnh_abi.cpp)
 
 add_library(rnh::core ALIAS rnh_core)
@@ -22,8 +23,10 @@ target_compile_features(rnh_core PUBLIC cxx_std_20)
 if(RNH_COM_SQLCIPHER)
     target_sources(rnh_core PRIVATE
         src/identidade_do_aparelho.cpp
-        src/canal_tls.cpp)
-    target_link_libraries(rnh_core PUBLIC rnh_ssl_lib rnh_crypto_lib)
+        src/canal_tls.cpp
+        src/cofre.cpp
+        src/repositorio_sqlcipher.cpp)
+    target_link_libraries(rnh_core PUBLIC rnh_sqlcipher_lib rnh_ssl_lib rnh_crypto_lib)
     if(ANDROID)
         target_link_libraries(rnh_core PUBLIC log)
     endif()

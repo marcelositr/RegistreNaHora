@@ -56,4 +56,14 @@ if(RNH_COM_SQLCIPHER)
             ${CMAKE_DL_LIBS}
             Threads::Threads)
     add_test(NAME tls_prova COMMAND rnh_tls_tests)
+
+    add_executable(rnh_cofre_tests test_cofre.cpp test_repositorio_sqlcipher.cpp)
+    target_link_libraries(rnh_cofre_tests
+        PRIVATE
+            rnh::core
+            Catch2::Catch2WithMain
+            ${CMAKE_DL_LIBS}
+            Threads::Threads
+    )
+    add_test(NAME cofre_prova COMMAND rnh_cofre_tests)
 endif()
