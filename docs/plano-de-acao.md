@@ -11,7 +11,7 @@ por Marcelo.
 
 ## Marco 0 — provas técnicas
 
-- [ ] 2. Core C++20 (`librnh`) mínimo: domínio, ABI C pequena, testes
+- [x] 2. Core C++20 (`librnh`) mínimo: domínio, ABI C pequena, testes
       e verificação local, nas versões de `versoes.md`. Core
       portável, sem API só POSIX ou só Windows.
 - [ ] 3. Provar SQLCipher do fonte com OpenSSL em Android, Linux e
