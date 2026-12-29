@@ -1,6 +1,9 @@
 add_library(rnh_core STATIC
     src/endereco.cpp
     src/normalizador_de_rua.cpp
+    src/registro.cpp
+    src/catalogo_de_tipos.cpp
+    src/repositorio_em_memoria.cpp
     src/rnh_abi.cpp)
 
 add_library(rnh::core ALIAS rnh_core)
