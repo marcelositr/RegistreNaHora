@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "fase-*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: Linux (GCC e Clang)
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [g++, clang++]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Instalar ferramentas fixadas
+        run: |
+          python3 -m pip install --user cmake==3.31.6 ninja==1.12.1
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          sudo apt-get update
+          sudo apt-get install -y clang clang-format clang-tidy
+      - name: Conferir formatação
+        if: matrix.compiler == 'clang++'
+        run: clang-format --dry-run --Werror $(find core -name '*.h' -o -name '*.hpp' -o -name '*.cpp')
+      - name: Configurar
+        env:
+          CXX: ${{ matrix.compiler }}
+        run: cmake --preset linux-debug
+      - name: Compilar
+        run: cmake --build --preset linux-debug --parallel
+      - name: Testar
+        run: ctest --preset linux-debug
+      - name: Análise estática
+        if: matrix.compiler == 'clang++'
+        run: clang-tidy -p build/linux-debug core/src/*.cpp
+
+  windows:
+    name: Windows (MSVC)
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Instalar CMake fixado
+        shell: pwsh
+        run: |
+          python -m pip install --user cmake==3.31.6
+          "$env:APPDATA\Python\Python312\Scripts" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - name: Configurar
+        run: cmake --preset windows-debug
+      - name: Compilar
+        run: cmake --build --preset windows-debug --parallel
+      - name: Testar
+        run: ctest --preset windows-debug
