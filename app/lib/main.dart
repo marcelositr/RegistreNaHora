@@ -27,11 +27,59 @@ class _RnhAppState extends State<RnhApp> {
   @override
   Widget build(BuildContext context) {
     // Contraste forte para sol a pino: nada de cinza clarinho.
-    ThemeData tema(Brightness brilho) => ThemeData(
-          useMaterial3: true,
-          colorScheme: ColorScheme.fromSeed(
-              seedColor: const Color(0xFF0D5C2E), brightness: brilho),
-        );
+    ThemeData tema(Brightness brilho) {
+      final cores = ColorScheme.fromSeed(
+          seedColor: const Color(0xFF0D5C2E), brightness: brilho);
+      // Um tema só para o app inteiro: campo, botão, chip, diálogo e
+      // lista nascem daqui. Tela nenhuma inventa tamanho próprio.
+      return ThemeData(
+        useMaterial3: true,
+        colorScheme: cores,
+        inputDecorationTheme: InputDecorationTheme(
+          border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12)),
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        ),
+        filledButtonTheme: FilledButtonThemeData(
+          style: FilledButton.styleFrom(
+            minimumSize: const Size.fromHeight(52),
+            textStyle:
+                const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          ),
+        ),
+        outlinedButtonTheme: OutlinedButtonThemeData(
+          style: OutlinedButton.styleFrom(
+              minimumSize: const Size.fromHeight(48)),
+        ),
+        chipTheme: ChipThemeData(
+          shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8)),
+        ),
+        appBarTheme: AppBarTheme(
+          backgroundColor: cores.surface,
+          foregroundColor: cores.onSurface,
+          titleTextStyle: TextStyle(
+              color: cores.onSurface,
+              fontSize: 20,
+              fontWeight: FontWeight.w600),
+        ),
+        dialogTheme: DialogThemeData(
+          shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(28)),
+        ),
+        listTileTheme: const ListTileThemeData(
+          contentPadding: EdgeInsets.symmetric(horizontal: 16),
+          minTileHeight: 56,
+        ),
+        snackBarTheme: SnackBarThemeData(
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12)),
+        ),
+        dividerTheme: DividerThemeData(color: cores.outlineVariant),
+      );
+    }
     return MaterialApp(
       title: 'RNH',
       theme: tema(Brightness.light),
@@ -145,7 +193,7 @@ class _TelaDePrimeiroUsoState extends State<TelaDePrimeiroUso> {
       return Scaffold(
         appBar: AppBar(title: const Text('Guarde este código')),
         body: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -195,7 +243,7 @@ class _TelaDePrimeiroUsoState extends State<TelaDePrimeiroUso> {
     return Scaffold(
       appBar: AppBar(title: const Text('RNH — Registre na Hora')),
       body: ListView(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(16),
         children: [
           const Text('Viu, registrou, provou. Sem conta, sem nuvem: '
               'seus registros ficam só neste aparelho, cifrados.'),
@@ -361,7 +409,7 @@ class _TelaDeBloqueioState extends State<TelaDeBloqueio> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: ListView(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(16),
         children: [
           const SizedBox(height: 48),
           Text('RNH',
@@ -460,7 +508,18 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
       drawer: Drawer(
         child: ListView(
           children: [
-            const DrawerHeader(child: Text('RNH\nRegistre na Hora')),
+            DrawerHeader(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  Text('RNH',
+                      style: Theme.of(context).textTheme.headlineMedium),
+                  Text('Registre na Hora',
+                      style: Theme.of(context).textTheme.bodyMedium),
+                ],
+              ),
+            ),
             ListTile(
               leading: const Icon(Icons.add),
               title: const Text('Novo registro'),
@@ -751,10 +810,7 @@ class _TelaDeCapturaState extends State<TelaDeCaptura> {
         const SizedBox(height: 16),
         FilledButton(
           onPressed: _salvar,
-          child: const Padding(
-            padding: EdgeInsets.all(12),
-            child: Text('Salvar registro', style: TextStyle(fontSize: 18)),
-          ),
+          child: const Text('Salvar registro'),
         ),
       ],
     );
@@ -832,16 +888,32 @@ class _TelaDeRegistrosState extends State<TelaDeRegistros> {
         ),
         Expanded(
           child: registros.isEmpty
-              ? const Center(child: Text('Nada por aqui ainda.'))
+              ? Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.inbox_outlined,
+                          size: 48,
+                          color: Theme.of(context).colorScheme.outline),
+                      const SizedBox(height: 8),
+                      const Text('Nada por aqui ainda.'),
+                    ],
+                  ),
+                )
               : ListView.builder(
                   itemCount: registros.length,
                   itemBuilder: (context, indice) {
                     final r = registros[indice];
-                    return ListTile(
+                    return Column(
+                      children: [
+                        ListTile(
                       title: Text('${r[2]}, ${r[3]}'),
                       subtitle: Text('${r[1]} · ${r[4]}\n${r[5]}'),
                       isThreeLine: true,
-                      onTap: () => _detalhe(context, r[0]),
+                          onTap: () => _detalhe(context, r[0]),
+                        ),
+                        const Divider(height: 1),
+                      ],
                     );
                   },
                 ),
