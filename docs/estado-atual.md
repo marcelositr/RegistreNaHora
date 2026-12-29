@@ -13,8 +13,9 @@ Atualizado em 2026-12-28.
   **não é o produto** e não deve ser compartilhado (dados pessoais).
 - Marco 0 iniciado na branch `fase-02-core`: esqueleto do core C++20
   com domínio inicial (`Endereco`, `NormalizadorDeRua`), ABI C pequena,
-  testes Catch2, presets CMake e CI Linux/Windows. Testes locais
-  verdes; aceite da fase depende da CI remota.
+  testes Catch2 e presets CMake. Testes locais verdes. GitHub Actions
+  foi removido por decisão de Marcelo: nada de CI remota enquanto o
+  repositório estiver privado.
 - Stack fechada e enxugada: core C++20 + CLI completa, GUI Dart/Flutter
   opcional (Android, Linux e Windows no fechamento), SQLCipher,
   OpenSSL 3.5 LTS e CMake/Ninja; papéis coletor/central/ambos,
@@ -26,7 +27,8 @@ Atualizado em 2026-12-28.
 
 ## Próximo passo
 
-Fechar a fase 2 com CI Linux/Windows verde e PR aprovado por Marcelo.
+Fechar a fase 2 com verificação local verde e PR aprovado por Marcelo.
+CI remota só depois que o repositório ficar público.
 Depois, as provas de SQLCipher/OpenSSL, Flutter/FFI e TLS local.
 
 ## Pendências de decisão

@@ -19,7 +19,7 @@
   plataforma mora na borda, atrás de interface própria.
 - Inventar escopo, dependência ou funcionalidade.
 - Adicionar tecnologia fora da stack enxuta ou trocar versão fixada
-  sem atualizar `versoes.md` e passar a CI completa.
+  sem atualizar `versoes.md` e passar a verificação local completa.
 - Apagar dados/arquivos, fazer merge, abrir o repositório, publicar.
 - Transformar em sistema da empresa ou relatório formal.
 

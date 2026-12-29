@@ -56,7 +56,7 @@ analytics escondido.
 
 Objetivo: matar incerteza antes de construir em cima dela.
 
-- Core mínimo compilando e testando em Linux e Windows na CI.
+- Core mínimo compilando e testando localmente.
 - SQLCipher do fonte com OpenSSL compilando para Android, Linux e
   Windows; banco cifrado abre com chave bruta e rejeita chave errada.
 - Flutter chamando uma função do core por FFI em Android e Linux.
@@ -204,12 +204,13 @@ futura com revisão jurídica/LGPD, não atalho escondido.
 
 ## Engenharia e qualidade
 
-- Uma branch ativa por fase, `main` sempre apresentável, PR com CI
-  verde e merge aprovado por Marcelo.
+- Uma branch ativa por fase, `main` sempre apresentável, PR com
+  verificação local verde e merge aprovado por Marcelo.
 - Testes de domínio rápidos, integração com banco/arquivos reais e
   teste de tela só nos fluxos críticos: captura, bloqueio,
   compartilhar e restauração.
-- Formatação, clang-tidy, sanitizers e testes na CI Linux/Windows.
+- Formatação, clang-tidy, sanitizers e testes locais. GitHub Actions
+  só depois que o repositório ficar público, por decisão de Marcelo.
 - Versões fixadas em `docs/versoes.md`; atualização em mudança
   própria, uma peça por vez. Segurança fura a fila.
 - Migração de banco e formato testada a partir de cada versão

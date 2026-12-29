@@ -26,7 +26,7 @@ O produto é o **core + CLI**; a GUI é um cliente opcional dele.
   quando a pessoa aciona a sincronização (Android exige permissão de
   rede mesmo para rede local).
 - Android mínimo 8.0 (API 26). Alvo desktop inicial: Linux e
-  Windows 10/11 64 bits. Testes do core em Linux e Windows na CI desde
+  Windows 10/11 64 bits. Testes do core em Linux e Windows localmente desde
   a fase 2, sem depender de celular.
 
 Motivo da revisão: manutenção por Marcelo e por eventual empresa
@@ -48,7 +48,7 @@ porte caro no fim, desde a fase 2:
 - UTF-8 nas fronteiras do core; conversão para UTF-16 do Windows só na
   borda. Caminhos com `std::filesystem`; testes com acento, espaço e
   quebra de linha CRLF.
-- CMake com presets por plataforma e CI compilando e testando o core em
+- CMake com presets por plataforma e verificação local compilando e testando o core em
   Linux e Windows (GCC/Clang e MSVC), com avisos tratados como erro.
 - Mesma GUI Flutter em Android, Linux e Windows; CLI `rnh` também no
   Windows, inclusive como central/receptor.

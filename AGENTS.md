@@ -26,8 +26,11 @@ leia nesta ordem:
 - Captura sem cadastro prévio: o sistema aprende com o uso.
 - Tela de captura limpa; o resto mora no menu hambúrguer.
 - Segurança real: senha + criptografia + código de recuperação.
-- Windows é alvo final desde o desenho: core portável e CI compilando/
-  testando em Linux e Windows desde a fase 2; nada de API só POSIX no core.
+- Windows é alvo final desde o desenho: core portável e verificação
+  local em Linux e Windows desde a fase 2; nada de API só POSIX no core.
+- **Nunca usar GitHub Actions enquanto o repositório estiver privado.**
+  Marcelo não paga por isso nesta conta. CI remota só depois que o
+  repositório ficar público e ele lembrar/autorizar.
 - Stack enxuta: C++20, Dart/Flutter só na GUI, SQLCipher, OpenSSL e
   CMake/Ninja. ABI C não é código C. Ver `docs/versoes.md`.
 
