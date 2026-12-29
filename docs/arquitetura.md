@@ -58,6 +58,32 @@ Ocorrência: id próprio (UUID), rua, número, bairro opcional, categoria
 única, descrição, nome/telefone opcionais, data/hora de criação imutável,
 data de edição, GPS opcional, status opcional, anexos, lixeira (30 dias).
 
+## Papéis: coletor, central ou ambos
+
+Papel é escolha da pessoa, não do tipo de aparelho. No primeiro uso o
+RNH pergunta, em linguagem simples, e dá para mudar depois:
+
+- **Coletor** — captura na rua e envia para uma central pareada.
+- **Central** — recebe de vários coletores e guarda tudo num lugar só.
+- **Ambos** — coleta e também recebe (caso de quem usa o próprio PC e
+  celular de forma independente e sincroniza entre eles).
+
+Cada instalação tem identidade própria: nome da pessoa/aparelho dado
+por ela e id gerado pelo sistema, sem cadastro em servidor. Todo
+registro carrega quem criou e em qual aparelho nasceu. Na central, os
+dados de cada coletor ficam separados por origem: dá para buscar em
+tudo ou filtrar por pessoa, sem misturar autoria. Quatro leituristas
+enviando no fim do dia para o PC da central é o caso de uso desenhado.
+
+Pareamento é simétrico: quem mostra o QR e quem escaneia é só
+conveniência. PC sem câmera mostra QR para o celular escanear; celular
+como central mostra QR para outro celular, e PC que coletou pareia
+digitando o código curto ou escaneando com webcam. Depois de pareado,
+a direção do fluxo é permissão configurável por aparelho pareado:
+só enviar, só receber ou sincronizar nos dois sentidos. Central em
+celular funciona, mas PC é o recomendado por espaço, bateria e ficar
+ligado na rede local.
+
 ## Chaves: quem tem o quê
 
 Três chaves diferentes, sem misturar os papéis:
