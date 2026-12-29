@@ -22,8 +22,11 @@ por Marcelo.
       Verde em 2026-12-29: tela de prova mostrando ABI v1 e rua
       normalizada pelo core no Galaxy A01 de rota (armeabi-v7a) e no
       Linux (Gentoo, GTK com X e Wayland).
-- [ ] 5. Provar pareamento TLS 1.3 mútuo na rede local, com impressão
-      digital conferida.
+- [x] 5. Provar pareamento TLS 1.3 mútuo na rede local, com impressão
+      digital conferida. Verde em 2026-12-29 no Gentoo: identidade
+      Ed25519 com certificado autoassinado, canal TLS 1.3 mútuo sem
+      socket no core, impostor com outra impressão digital rejeitado;
+      9/9 testes.
 
 ## Marco 1 — produto pessoal utilizável
 
