@@ -621,6 +621,17 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
               },
             ),
             ListTile(
+              leading: const Icon(Icons.sync),
+              title: const Text('Central e aparelhos'),
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                        builder: (_) => TelaDaCentral(core: widget.core)));
+              },
+            ),
+            ListTile(
               leading: const Icon(Icons.settings),
               title: const Text('Configurações'),
               onTap: () {
@@ -1531,6 +1542,145 @@ class _TelaDaLixeiraState extends State<TelaDaLixeira> {
                   ),
               ],
             ),
+    );
+  }
+}
+
+
+// Central e aparelhos pareados: parear uma vez, sincronizar num toque.
+class TelaDaCentral extends StatefulWidget {
+  const TelaDaCentral({super.key, required this.core});
+  final Core core;
+  @override
+  State<TelaDaCentral> createState() => _TelaDaCentralState();
+}
+
+class _TelaDaCentralState extends State<TelaDaCentral> {
+  String _resultado = '';
+  List<List<String>> _centrais = [];
+  bool _buscando = false;
+  bool _sincronizando = false;
+
+  Future<void> _buscar() async {
+    setState(() {
+      _buscando = true;
+      _resultado = 'Procurando a central na rede...';
+    });
+    final achadas = await Future(() => widget.core.buscarCentrais());
+    if (!mounted) return;
+    setState(() {
+      _buscando = false;
+      _centrais = achadas;
+      _resultado = achadas.isEmpty
+          ? 'Nenhuma central encontrada. No PC, rode "rnh central" e '
+              'confira se os dois estão na mesma rede Wi-Fi.'
+          : 'Toque na central para parear:';
+    });
+  }
+
+  Future<void> _parear(List<String> central) async {
+    setState(() => _resultado = 'Conectando em ${central[0]}...');
+    final codigo = await Future(() =>
+        widget.core.iniciarPareamento(central[0], central[1], central[2]));
+    if (!mounted) return;
+    if (codigo.startsWith('erro')) {
+      setState(() => _resultado = codigo);
+      return;
+    }
+    final confirmar = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        title: Text('Parear com ${central[0]}'),
+        content: Text(
+            'Código: $codigo\n\nConfira se o PC mostra o mesmo código. '
+            'Se bater, confirme nos dois aparelhos.'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Cancelar')),
+          FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('O código bate')),
+        ],
+      ),
+    );
+    if (!mounted) return;
+    if (confirmar != true) {
+      widget.core.cancelarPareamento();
+      setState(() => _resultado = 'Pareamento cancelado.');
+      return;
+    }
+    setState(() => _resultado =
+        'Confirme também no PC (tecle s e Enter) para fechar o pareamento...');
+    final resultado = await Future(() => widget.core.confirmarPareamento());
+    if (!mounted) return;
+    setState(() => _resultado = resultado == 'ok'
+        ? 'Pareado com ${central[0]} ✓ Agora é só sincronizar.'
+        : resultado);
+  }
+
+  Future<void> _sincronizar() async {
+    setState(() {
+      _sincronizando = true;
+      _resultado = 'Procurando a central e sincronizando...';
+    });
+    final resultado =
+        await Future(() => widget.core.sincronizarAutomatico());
+    if (!mounted) return;
+    setState(() {
+      _sincronizando = false;
+      _resultado = resultado.startsWith('erro')
+          ? resultado
+          : 'Sincronizado: enviei ${resultado.split(' ')[0]}, '
+              'recebi ${resultado.split(' ')[1]} registro(s).';
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final pares = widget.core.pares();
+    return Scaffold(
+      appBar: AppBar(title: const Text('Central e aparelhos')),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Text('Aparelhos pareados',
+              style: Theme.of(context).textTheme.titleMedium),
+          if (pares.isEmpty)
+            const Text('Nenhum ainda. Busque a central para parear.'),
+          for (final par in pares)
+            ListTile(
+              leading: const Icon(Icons.devices),
+              title: Text(par[0]),
+              subtitle: const Text('Pareado'),
+            ),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            onPressed: _buscando ? null : _buscar,
+            icon: const Icon(Icons.wifi_find),
+            label: const Text('Buscar central'),
+          ),
+          for (final central in _centrais)
+            ListTile(
+              leading: const Icon(Icons.computer),
+              title: Text(central[0]),
+              subtitle: Text(central[1]),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => _parear(central),
+            ),
+          const Divider(height: 32),
+          FilledButton.icon(
+            onPressed: _sincronizando || pares.isEmpty ? null : _sincronizar,
+            icon: const Icon(Icons.sync),
+            label: const Text('Sincronizar agora'),
+          ),
+          if (_resultado.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            Text(_resultado),
+          ],
+        ],
+      ),
     );
   }
 }

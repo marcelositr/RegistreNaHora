@@ -11,7 +11,8 @@ add_executable(rnh_core_tests
     test_endereco.cpp
     test_normalizador_de_rua.cpp
     test_rnh_abi.cpp
-    test_captura.cpp)
+    test_captura.cpp
+    test_sincronizacao.cpp)
 
 target_link_libraries(rnh_core_tests
     PRIVATE

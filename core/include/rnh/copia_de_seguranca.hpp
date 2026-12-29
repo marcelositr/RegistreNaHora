@@ -31,6 +31,11 @@ struct DadosDaCopia {
  * existe é ignorado. Substituir tudo é decisão separada e explícita
  * da tela, nunca efeito colateral da restauração.
  */
+// Mesmo formato da cópia, sem cifrar: só para viajar dentro da
+// sessão TLS da sincronização, que já cifra o transporte.
+std::string serializarDados(const DadosDaCopia& dados);
+std::optional<DadosDaCopia> desserializarDados(const std::string& texto);
+
 Bytes criarCopiaDeSeguranca(
     const DadosDaCopia& dados, const std::string& senha);
 std::optional<DadosDaCopia> abrirCopiaDeSeguranca(

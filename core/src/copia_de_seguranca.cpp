@@ -101,7 +101,9 @@ Bytes deHex(const std::string& texto) {
     return bytes;
 }
 
-std::string serializar(const DadosDaCopia& dados) {
+} // namespace
+
+std::string serializarDados(const DadosDaCopia& dados) {
     std::string texto = "RNH-DADOS 1\n";
     for (const Tipo& tipo : dados.tipos.listar()) {
         texto += "tipo\t" + escapar(tipo.nome) + "\n";
@@ -138,7 +140,7 @@ std::string serializar(const DadosDaCopia& dados) {
     return texto;
 }
 
-std::optional<DadosDaCopia> desserializar(const std::string& texto) {
+std::optional<DadosDaCopia> desserializarDados(const std::string& texto) {
     std::istringstream linhas(texto);
     std::string linha;
     if (!std::getline(linhas, linha) || linha != "RNH-DADOS 1") {
@@ -208,12 +210,10 @@ std::optional<DadosDaCopia> desserializar(const std::string& texto) {
     return dados;
 }
 
-} // namespace
-
 Bytes criarCopiaDeSeguranca(
     const DadosDaCopia& dados, const std::string& senha) {
     const Bytes sal = gerarSal();
-    const std::string claro = serializar(dados);
+    const std::string claro = serializarDados(dados);
     const Bytes cifrado = cifrarComChaveDoCofre(
         derivarChaveDaSenha(senha, sal), Bytes(claro.begin(), claro.end()));
     const std::string cabecalho = "RNH-COPIA 1\nsal=" + paraHex(sal) + "\n";
@@ -239,7 +239,7 @@ std::optional<DadosDaCopia> abrirCopiaDeSeguranca(
     if (!claro) {
         return std::nullopt;
     }
-    return desserializar(std::string(claro->begin(), claro->end()));
+    return desserializarDados(std::string(claro->begin(), claro->end()));
 }
 
 ResultadoDaMescla mesclarCopia(RepositorioDeRegistros& registros,

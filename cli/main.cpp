@@ -11,11 +11,14 @@
 #include <fstream>
 #include <iostream>
 #include <map>
+#include <sstream>
 #include <string>
+#include <thread>
 #include <vector>
 
 #include "rnh/compartilhar.hpp"
 #include "rnh/copia_de_seguranca.hpp"
+#include "rnh/rede_local.hpp"
 #include "rnh/repositorio_sqlcipher.hpp"
 
 namespace fs = std::filesystem;
@@ -296,6 +299,83 @@ int copia(Sessao& sessao, const std::vector<std::string>& args) {
     throw std::runtime_error("uso: rnh copia criar|restaurar <arquivo>");
 }
 
+int parear(Sessao& sessao, const Opcoes& opcoes) {
+    RedeLocal rede(sessao.pasta, sessao.chave, sessao.repositorio);
+    auto eu = rede.identidade();
+    std::cout << "Este aparelho: " << eu.nome()
+              << "\nImpressão digital: " << eu.impressaoDigital() << "\n";
+    if (opcoes.count("nome") && opcoes.count("impressao")) {
+        rede.parear(opcoes.at("nome"), opcoes.at("impressao"));
+        std::cout << "Pareado com " << opcoes.at("nome") << ".\n";
+    } else {
+        std::cout << "Para parear: rnh parear --nome \"PC\" --impressao "
+                     "<digital do outro>\n";
+        for (const auto& [nome, impressao] : rede.pares()) {
+            std::cout << "  pareado: " << nome << " ("
+                      << impressao.substr(0, 12) << "...)\n";
+        }
+    }
+    return 0;
+}
+
+int central(Sessao& sessao, const Opcoes& opcoes) {
+    const int porta =
+        opcoes.count("porta") ? std::stoi(opcoes.at("porta")) : 47878;
+    RedeLocal rede(sessao.pasta, sessao.chave, sessao.repositorio);
+    auto eu = rede.identidade();
+    const int escuta = rede.escutar(porta);
+    std::thread anuncio([&rede, porta] {
+        try {
+            rede.responderDescoberta(porta);
+        } catch (...) {
+        }
+    });
+    anuncio.detach();
+    std::cout << "Central \"" << eu.nome() << "\" escutando na porta " << porta
+              << ". No celular: Central e aparelhos > Buscar central. "
+                 "Ctrl+C para parar.\n"
+              << std::flush;
+    while (true) {
+        try {
+            const auto resultado = rede.atenderUmaVez(
+                escuta, [](const std::string& nome, const std::string& codigo) {
+                    std::cout
+                        << "\nParear com \"" << nome << "\"? Código: " << codigo
+                        << "\nConfira se o celular mostra o mesmo código. "
+                           "Confirmar? [s/N] "
+                        << std::flush;
+                    std::string resposta;
+                    std::getline(std::cin, resposta);
+                    return resposta == "s" || resposta == "S";
+                });
+            if (resultado.pareamento) {
+                std::cout << "Pareado com " << resultado.nomeDoAparelho << ".\n"
+                          << std::flush;
+            } else {
+                std::cout << "Sincronizado com " << resultado.nomeDoAparelho
+                          << ": enviei " << resultado.enviados << ", recebi "
+                          << resultado.recebidos << " registro(s).\n"
+                          << std::flush;
+            }
+        } catch (const std::exception& erro) {
+            std::cerr << "tentativa recusada: " << erro.what() << "\n";
+        }
+    }
+}
+
+int sincronizar(Sessao& sessao, const Opcoes& opcoes) {
+    const int porta =
+        opcoes.count("porta") ? std::stoi(opcoes.at("porta")) : 47878;
+    RedeLocal rede(sessao.pasta, sessao.chave, sessao.repositorio);
+    const auto [enviados, recebidos] =
+        opcoes.count("endereco")
+            ? rede.sincronizarCom(opcoes.at("endereco"), porta)
+            : rede.sincronizarAutomatico(porta);
+    std::cout << "Sincronizado: enviei " << enviados << ", recebi " << recebidos
+              << " registro(s).\n";
+    return 0;
+}
+
 void ajuda() {
     std::cout
         << "RNH — Registre na Hora\n"
@@ -307,7 +387,8 @@ void ajuda() {
            " [--telefone X]\n"
            "  rnh listar [texto]     rnh buscar <texto>\n"
            "  rnh mostrar <id>       rnh tipos\n"
-           "  rnh copia criar <arquivo>   rnh copia restaurar <arquivo>\n";
+           "  rnh copia criar <arquivo>   rnh copia restaurar <arquivo>\n"
+           "  rnh central                 rnh sincronizar [--endereco IP]\n";
 }
 
 } // namespace
@@ -337,6 +418,15 @@ int main(int argc, char** argv) {
         }
         if (args[0] == "copia") {
             return copia(sessao, args);
+        }
+        if (args[0] == "parear") {
+            return parear(sessao, lerOpcoes(args, 1));
+        }
+        if (args[0] == "central") {
+            return central(sessao, lerOpcoes(args, 1));
+        }
+        if (args[0] == "sincronizar") {
+            return sincronizar(sessao, lerOpcoes(args, 1));
         }
         ajuda();
         return 1;

@@ -142,7 +142,8 @@ TEST_CASE("texto de compartilhar esconde nome e telefone por padrão") {
     });
     const std::string texto =
         textoParaCompartilhar(registro, "29/12/2026 08:00", false);
-    REQUIRE(texto.find("Rua das Flores, 345 casa 1") != std::string::npos);
+    REQUIRE(texto.find("Logradouro: Rua das Flores") != std::string::npos);
+    REQUIRE(texto.find("Número: 345 casa 1") != std::string::npos);
     REQUIRE(texto.find("Fulano") == std::string::npos);
     REQUIRE(texto.find("maps.google.com") != std::string::npos);
     REQUIRE(textoParaCompartilhar(registro, "29/12/2026 08:00", true)

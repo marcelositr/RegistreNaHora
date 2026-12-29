@@ -50,23 +50,38 @@ por Marcelo.
       tema claro/escuro/automático, primeiro uso/tutorial,
       compartilhar, configurações e Sobre.
 - [ ] 11. Uso real na rota por duas semanas; corrigir o que atrapalhar
-      antes de avançar.
+      antes de avançar. Marcelo decidiu em 2026-12-29 avançar sem
+      esperar as duas semanas (tudo menos Windows); uso real segue
+      valendo como teste contínuo.
 
 ## Marco 2 — central e sincronização local
 
-- [ ] 12. Papéis coletor/central/ambos, pareamento por QR/código,
-      permissão por aparelho e revogação.
-- [ ] 13. Sincronização somente na rede local: manifesto incremental,
-      pedaços retomáveis, sem duplicar, conflito explícito e
-      confirmação de recebimento.
+- [x] 12. Pareamento por descoberta na rede + código de 6 dígitos
+      conferido nos dois aparelhos (decisão 22; Marcelo rejeitou
+      digitar a impressão digital). Validado em 2026-12-29 com o
+      Galaxy A01 real pareando na central do PC Gentoo. Papéis
+      coletor/central/ambos na tela, permissão por aparelho e
+      revogação pela interface ficam como evolução.
+- [x] 13. Sincronização somente na rede local: manifesto incremental,
+      sem duplicar, edição mais nova vence, exclusão viaja como
+      lixeira, TLS 1.3 mútuo com pinning. Validado em 2026-12-29:
+      celular enviou 6 registros à central; sincronizações seguintes
+      enviaram 0. Pedaços retomáveis e conflito explícito na tela
+      ficam como evolução.
 - [ ] 14. Central com vários coletores, separada por origem/autoria;
-      GUI Linux e CLI como central.
+      GUI Linux e CLI como central. Hoje a CLI é a central e aceita
+      vários pareados; separação por origem e GUI central faltam.
 
 ## Marco 3 — fechamento de produto
 
 - [ ] 15. GUI e CLI Windows; um pacote assinado (MSIX ou instalador,
       não os dois); aviso de firewall documentado.
-- [ ] 16. Vídeo curto, arquivos, widget e biometria.
+- [x] 16. Vídeo curto, arquivos, widget e biometria. Adiantado em
+      2026-12-29 por decisão de Marcelo (PRs #11, #12 e #13):
+      limites de anexo 3 fotos/1 print/1 vídeo de 30s/1 documento,
+      widget "Novo registro" sem dado sensível, biometria opcional
+      (teste em uso real pendente; o A01 de rota não tem sensor).
+      Excluir/lixeira/restaurar na GUI entrou no PR #10.
 - [ ] 17. Endurecimento: revisão red/blue, testes negativos, fuzzing,
       SBOM, acessibilidade, desempenho em aparelho fraco e rota real
       com mais usuários.

@@ -58,3 +58,10 @@ TEST_CASE("impressão digital diferente da pareada é rejeitada") {
     REQUIRE_THROWS(bombearHandshake(cliente, servidor));
     REQUIRE_FALSE(cliente.handshakeConcluido());
 }
+
+TEST_CASE("identidade guardada volta com a mesma impressão digital") {
+    const auto original = IdentidadeDoAparelho::gerar("PC central");
+    const auto retomada =
+        IdentidadeDoAparelho::importar("PC central", original.exportar());
+    REQUIRE(retomada.impressaoDigital() == original.impressaoDigital());
+}
