@@ -1,0 +1,14 @@
+BasedOnStyle: LLVM
+IndentWidth: 4
+ColumnLimit: 80
+SortIncludes: CaseSensitive
+BreakBeforeBraces: Attach
+PointerAlignment: Left
+ReferenceAlignment: Left
+AccessModifierOffset: -4
+IndentAccessModifiers: false
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortFunctionsOnASingleLine: All
+AlignAfterOpenBracket: DontAlign
+BinPackParameters: false
+Cpp11BracedListStyle: false

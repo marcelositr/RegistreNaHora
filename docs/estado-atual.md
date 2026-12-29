@@ -11,7 +11,13 @@ Atualizado em 2026-12-28.
   auditado em 2026-12-28, com termos e decisões uniformizados.
 - Protótipo descartável "Caderno de Campo" serviu para validar o fluxo;
   **não é o produto** e não deve ser compartilhado (dados pessoais).
-- Ainda **não há código do produto**.
+- Marco 0, item 2 fechado na branch `fase-02-core`: esqueleto do core
+  C++20 com domínio inicial (`Endereco` com tipos próprios `Rua` e
+  `Numero`, `NormalizadorDeRua`), ABI C pequena, testes Catch2 e
+  presets CMake. Verificação local rodada por Marcelo no `penguin` em
+  2026-12-28: 7/7 testes, clang-format e clang-tidy limpos. GitHub
+  Actions foi removido por decisão de Marcelo: nada de CI remota
+  enquanto o repositório estiver privado.
 - Stack fechada e enxugada: core C++20 + CLI completa, GUI Dart/Flutter
   opcional (Android, Linux e Windows no fechamento), SQLCipher,
   OpenSSL 3.5 LTS e CMake/Ninja; papéis coletor/central/ambos,
@@ -23,10 +29,9 @@ Atualizado em 2026-12-28.
 
 ## Próximo passo
 
-Marco 0, fase 2 do plano: core C++20 (`librnh`) mínimo e portável,
-com domínio, ABI C pequena, testes e CI em Linux e Windows, nas
-versões de `versoes.md`. Depois, as provas de SQLCipher/OpenSSL,
-Flutter/FFI e TLS local.
+PR da `fase-02-core` para a `main`, com merge aprovado por Marcelo.
+Depois, item 3 do marco 0: provar SQLCipher do fonte com OpenSSL.
+CI remota só depois que o repositório ficar público.
 
 ## Pendências de decisão
 

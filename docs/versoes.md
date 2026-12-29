@@ -4,7 +4,7 @@ Fechado em 2026-12-28, após três checagens pedidas por Marcelo:
 necessidade, documentação oficial atual e manutenção. Marcelo reconhece
 que esquece de versões; por isso elas moram aqui, não na memória de
 ninguém. Versão nova não entra porque saiu: entra em mudança própria,
-uma peça por vez, com CI completa em Linux e Windows, testes de
+uma peça por vez, com verificação local completa, testes de
 migração de banco/formato quando aplicável e atualização deste arquivo.
 Correção de segurança fura a fila; o resto espera janela mensal.
 
@@ -48,7 +48,7 @@ não entram no produto entregue.
   libcurl, biblioteca de JSON/serialização, log, UUID ou compressão.
   Dependência externa entra fixada por versão exata e hash no CMake.
   Formato de cópia/carga é próprio e versionado.
-- **Sem Cppcheck no portão da CI.** Clang-tidy cobre a análise
+- **Sem Cppcheck no portão de qualidade.** Clang-tidy cobre a análise
   estática; duas ferramentas para o mesmo trabalho é manutenção
   dobrada.
 - **Sem Doxygen/KDoc.** Comentário explica o porquê no código; na GUI,
@@ -67,14 +67,13 @@ não entram no produto entregue.
 | Peça | Versão/regra |
 |---|---|
 | C++ | C++20; ABI pública em header compatível com C |
-| CMake | mínimo 3.25 no projeto; CI fixada em 3.31.6 |
+| CMake | mínimo 3.25 no projeto; ambiente fixado em 3.31.6 |
 | Ninja | 1.12.1 |
 | GCC/G++ | 14.2 |
 | Clang/Clang++ | 19.1.7 |
 | clang-format / clang-tidy | 19.1.7 |
 | Windows | Visual Studio 2022 / MSVC v143; runner `windows-2022`, nunca `windows-latest` |
 | Testes | Catch2 3.16.1, só desenvolvimento |
-| GitHub Actions | actions fixadas por SHA completo |
 | Dependências | versão exata + hash; nada de `latest`, `main` ou faixa aberta |
 
 ### Fase 3 — segurança

@@ -155,7 +155,7 @@ Material Design 3 atual no Flutter (Android, Linux e Windows). **[decidido]**
 - Core `librnh` em C++20 com ABI C estável (sem código C); CLI `rnh` completa
   (produto funciona sem GUI); GUI Dart/Flutter opcional para Android,
   Linux e Windows. Android/Linux primeiro; Windows fecha o produto,
-  com core portável e CI em Linux/Windows desde a fase 2.
+  com core portável e verificação local desde a fase 2.
 - SQLite cifrado (SQLCipher do fonte no core); OpenSSL 3.5 LTS para
   toda a criptografia; fotos e arquivos AES-256-GCM; biometria
   opcional. Stack enxuta e versões em `versoes.md`.
@@ -187,12 +187,12 @@ Material Design 3 atual no Flutter (Android, Linux e Windows). **[decidido]**
 | Dado de terceiro vazando no grupo | Nome/telefone fora do compartilhar por padrão |
 | Vídeo comendo o armazenamento | Limite de duração/tamanho + tela de espaço |
 | Pessoa desiste por burocracia | Captura sem cadastro prévio; sistema aprende com o uso |
-| Empresa só tem Windows na central | Windows é alvo final; core portável e CI Linux/Windows desde a fase 2 |
+| Empresa só tem Windows na central | Windows é alvo final; core portável e verificação local desde a fase 2 |
 
 ## 16. Ordem de construção
 
 1. Base do repo e segundo cérebro.
-2. Core C++20 com domínio, ABI C, testes e CI.
+2. Core C++20 com domínio, ABI C e testes locais.
 3. Segurança: senha, código de recuperação, banco e arquivos cifrados.
 4. CLI completa; captura e organização no core.
 5. Cópia de segurança/restauração + lembrete.
