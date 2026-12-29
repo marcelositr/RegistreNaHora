@@ -29,7 +29,7 @@ ExternalProject_Add(rnh_openssl
         no-shared no-tests no-module
     BUILD_COMMAND make -j2 build_libs
     INSTALL_COMMAND make install_dev
-    BUILD_BYPRODUCTS ${RNH_DEPS_PREFIX}/openssl/lib/libcrypto.a
+    BUILD_BYPRODUCTS ${RNH_DEPS_PREFIX}/openssl/lib64/libcrypto.a
     BUILD_IN_SOURCE 1)
 
 # Defines obrigatórios da documentação oficial do SQLCipher:
@@ -44,7 +44,7 @@ ExternalProject_Add(rnh_sqlcipher
     CONFIGURE_COMMAND
         ${CMAKE_COMMAND} -E env
         "CFLAGS=-DSQLITE_HAS_CODEC -DSQLITE_TEMP_STORE=2 -DSQLITE_THREADSAFE=1 -DSQLITE_EXTRA_INIT=sqlcipher_extra_init -DSQLITE_EXTRA_INIT_MUTEXED=sqlcipher_extra_init -DSQLITE_EXTRA_SHUTDOWN=sqlcipher_extra_shutdown -I${RNH_DEPS_PREFIX}/openssl/include"
-        "LDFLAGS=${RNH_DEPS_PREFIX}/openssl/lib/libcrypto.a -ldl -lpthread -lm"
+        "LDFLAGS=${RNH_DEPS_PREFIX}/openssl/lib64/libcrypto.a -ldl -lpthread -lm"
         <SOURCE_DIR>/configure
         --prefix=${RNH_DEPS_PREFIX}/sqlcipher
         --disable-shared
@@ -68,6 +68,6 @@ add_dependencies(rnh_sqlcipher_lib rnh_sqlcipher)
 
 add_library(rnh_crypto_lib STATIC IMPORTED GLOBAL)
 set_target_properties(rnh_crypto_lib PROPERTIES
-    IMPORTED_LOCATION ${RNH_DEPS_PREFIX}/openssl/lib/libcrypto.a
+    IMPORTED_LOCATION ${RNH_DEPS_PREFIX}/openssl/lib64/libcrypto.a
     INTERFACE_INCLUDE_DIRECTORIES ${RNH_DEPS_PREFIX}/openssl/include)
 add_dependencies(rnh_crypto_lib rnh_openssl)
