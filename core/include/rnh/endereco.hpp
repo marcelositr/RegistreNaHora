@@ -1,6 +1,7 @@
 #pragma once
 
 #include <string>
+#include <string_view>
 
 namespace rnh {
 
@@ -14,7 +15,7 @@ namespace rnh {
  */
 class Endereco {
 public:
-    Endereco(std::string rua, std::string numero);
+    Endereco(std::string_view rua, std::string_view numero);
 
     [[nodiscard]] const std::string& rua() const noexcept;
     [[nodiscard]] const std::string& numero() const noexcept;

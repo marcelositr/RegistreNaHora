@@ -7,14 +7,12 @@
 
 extern "C" {
 
-uint32_t rnh_abi_version(void) {
-    return RNH_ABI_VERSION;
-}
+uint32_t rnh_abi_version(void) { return RNH_ABI_VERSION; }
 
 rnh_status rnh_normalizar_rua(const char* entrada,
-                              char* saida,
-                              size_t capacidade,
-                              size_t* tamanho_necessario) {
+    char* saida,
+    size_t capacidade,
+    size_t* tamanho_necessario) {
     if (entrada == nullptr || tamanho_necessario == nullptr) {
         return RNH_ERRO_ARGUMENTO_INVALIDO;
     }

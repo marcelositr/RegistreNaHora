@@ -18,14 +18,25 @@ char letraSemAcento(unsigned char segundoByte) {
         unsigned char fim;
         char letra;
     };
-    static constexpr std::array<Faixa, 17> faixas{{
-        {0x80, 0x85, 'a'}, {0x87, 0x87, 'c'}, {0x88, 0x8B, 'e'},
-        {0x8C, 0x8F, 'i'}, {0x91, 0x91, 'n'}, {0x92, 0x96, 'o'},
-        {0x99, 0x9C, 'u'}, {0x9D, 0x9D, 'y'}, {0xA0, 0xA5, 'a'},
-        {0xA7, 0xA7, 'c'}, {0xA8, 0xAB, 'e'}, {0xAC, 0xAF, 'i'},
-        {0xB1, 0xB1, 'n'}, {0xB2, 0xB6, 'o'}, {0xB9, 0xBC, 'u'},
-        {0xBD, 0xBD, 'y'}, {0xBF, 0xBF, 'y'},
-    }};
+    static constexpr std::array<Faixa, 17> faixas{ {
+        { 0x80, 0x85, 'a' },
+        { 0x87, 0x87, 'c' },
+        { 0x88, 0x8B, 'e' },
+        { 0x8C, 0x8F, 'i' },
+        { 0x91, 0x91, 'n' },
+        { 0x92, 0x96, 'o' },
+        { 0x99, 0x9C, 'u' },
+        { 0x9D, 0x9D, 'y' },
+        { 0xA0, 0xA5, 'a' },
+        { 0xA7, 0xA7, 'c' },
+        { 0xA8, 0xAB, 'e' },
+        { 0xAC, 0xAF, 'i' },
+        { 0xB1, 0xB1, 'n' },
+        { 0xB2, 0xB6, 'o' },
+        { 0xB9, 0xBC, 'u' },
+        { 0xBD, 0xBD, 'y' },
+        { 0xBF, 0xBF, 'y' },
+    } };
     for (const Faixa& faixa : faixas) {
         if (segundoByte >= faixa.inicio && segundoByte <= faixa.fim) {
             return faixa.letra;
@@ -40,20 +51,20 @@ bool ehEspaco(char caractere) {
 }
 
 std::string expandirAbreviacaoInicial(const std::string& texto) {
-    static constexpr std::array<std::pair<std::string_view, std::string_view>, 6>
-        abreviacoes{{
-            {"r. ", "rua "},
-            {"r ", "rua "},
-            {"av. ", "avenida "},
-            {"av ", "avenida "},
-            {"rod. ", "rodovia "},
-            {"estr. ", "estrada "},
-        }};
+    static constexpr std::array<std::pair<std::string_view, std::string_view>,
+        6>
+        abreviacoes{ {
+            { "r. ", "rua " },
+            { "r ", "rua " },
+            { "av. ", "avenida " },
+            { "av ", "avenida " },
+            { "rod. ", "rodovia " },
+            { "estr. ", "estrada " },
+        } };
 
     for (const auto& [abreviacao, formaLonga] : abreviacoes) {
         if (texto.starts_with(abreviacao)) {
-            return std::string(formaLonga) +
-                   texto.substr(abreviacao.size());
+            return std::string(formaLonga) + texto.substr(abreviacao.size());
         }
     }
     return texto;

@@ -28,17 +28,13 @@ std::string exigirPreenchido(std::string_view texto, const char* campo) {
 
 } // namespace
 
-Endereco::Endereco(std::string rua, std::string numero)
-    : rua_(exigirPreenchido(std::move(rua), "rua")),
-      numero_(exigirPreenchido(std::move(numero), "número")) {}
+Endereco::Endereco(std::string_view rua, std::string_view numero)
+    : rua_(exigirPreenchido(rua, "rua")),
+      numero_(exigirPreenchido(numero, "número")) {}
 
-const std::string& Endereco::rua() const noexcept {
-    return rua_;
-}
+const std::string& Endereco::rua() const noexcept { return rua_; }
 
-const std::string& Endereco::numero() const noexcept {
-    return numero_;
-}
+const std::string& Endereco::numero() const noexcept { return numero_; }
 
 std::string Endereco::ruaNormalizada() const {
     return NormalizadorDeRua::normalizar(rua_);

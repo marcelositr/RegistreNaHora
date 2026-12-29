@@ -10,8 +10,8 @@ TEST_CASE("normalizador reconhece a mesma rua escrita de jeitos diferentes") {
     REQUIRE(normalizador.normalizar("R. DAS FLORES") == "rua das flores");
     REQUIRE(normalizador.normalizar("rua das flores") == "rua das flores");
     REQUIRE(normalizador.normalizar("Rua das Flôres") == "rua das flores");
-    REQUIRE(normalizador.normalizar("  Av.   São   José  ") ==
-            "avenida sao jose");
+    REQUIRE(
+        normalizador.normalizar("  Av.   São   José  ") == "avenida sao jose");
 }
 
 TEST_CASE("normalizador preserva texto que não conhece") {

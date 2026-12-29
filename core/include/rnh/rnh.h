@@ -42,9 +42,9 @@ uint32_t rnh_abi_version(void);
  * bytes necessário, incluindo o terminador NUL.
  */
 rnh_status rnh_normalizar_rua(const char* entrada,
-                              char* saida,
-                              size_t capacidade,
-                              size_t* tamanho_necessario);
+    char* saida,
+    size_t capacidade,
+    size_t* tamanho_necessario);
 
 #ifdef __cplusplus
 }
