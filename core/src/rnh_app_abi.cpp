@@ -165,7 +165,9 @@ int rnh_novo(void* app,
     const char* bairro,
     const char* nome,
     const char* telefone,
-    const char* caminho_da_foto) {
+    const char* caminhos_das_fotos,
+    double latitude,
+    double longitude) {
     try {
         auto* sessao = static_cast<App*>(app);
         const std::string autor = lerArquivo(sessao->pasta / "nome.txt");
