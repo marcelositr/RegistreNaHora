@@ -1,33 +1,63 @@
 # Plano de ação
 
-- [x] 1. Base do repo: README, especificação, decisões, segundo cérebro,
-      proposta final profissional.
-- [ ] 2. Core C++20 (`librnh`): domínio, ABI C pequena, testes e CI em
-      Linux e Windows desde o início, com formatação e análise estática
-      nas versões de `versoes.md`. Core portável, sem API só POSIX ou
-      só Windows.
-- [ ] 3. Segurança no core: provar SQLCipher do fonte com OpenSSL em
-      Android/Linux/Windows; senha com Argon2id do OpenSSL, código de
-      recuperação, banco e fotos e arquivos cifrados, bloqueio
-      configurável.
-- [ ] 4. CLI `rnh` completa: novo, buscar, listar, mostrar, tipos, cópia.
-- [ ] 5. Captura e organização no core: rua com autopreenchimento
+Ordem aprovada na proposta profissional revisada (`proposta-final.md`,
+decisão 20): marcos utilizáveis, captura provada antes da central.
+Uma branch ativa por fase; `main` sempre apresentável; merge aprovado
+por Marcelo.
+
+- [x] 1. Base do repo: README, especificação, decisões, segundo
+      cérebro, enxugamento de tecnologias, matriz de versões e
+      proposta profissional revisada.
+
+## Marco 0 — provas técnicas
+
+- [ ] 2. Core C++20 (`librnh`) mínimo: domínio, ABI C pequena, testes
+      e CI em Linux e Windows, nas versões de `versoes.md`. Core
+      portável, sem API só POSIX ou só Windows.
+- [ ] 3. Provar SQLCipher do fonte com OpenSSL em Android, Linux e
+      Windows; banco cifrado abre com a chave certa e rejeita a errada.
+- [ ] 4. Provar Flutter chamando o core por FFI em Android e Linux.
+- [ ] 5. Provar pareamento TLS 1.3 mútuo na rede local, com impressão
+      digital conferida.
+
+## Marco 1 — produto pessoal utilizável
+
+- [ ] 6. Captura e organização no core: rua com autopreenchimento
       normalizado, número livre, tipos ordenáveis, descrição,
-      nome/telefone/bairro opcionais, data/hora, GPS opcional, fotos e
-      arquivos, histórico do endereço, origem/autoria, lixeira.
-- [ ] 6. Cópia de segurança/restauração cifrada sem duplicar + lembrete.
-- [ ] 7. Papéis coletor/central/ambos, pareamento por QR/código e
-      sincronização somente na rede local, com permissão por aparelho,
-      manifesto incremental, conflito explícito e confirmação.
-- [ ] 8. GUI Flutter (Android, Linux e Windows): Material 3, menu hambúrguer,
-      tema, primeiro uso/tutorial, compartilhar, widget, biometria.
-- [ ] 9. Configurações, Sobre, espaço usado, pendente/resolvido opcional.
-- [ ] 10. Endurecimento: revisão red/blue, testes negativos, fuzzing,
-      SBOM, acessibilidade, desempenho em aparelho fraco, rota real.
-- [ ] 11. Release assinada e build reprodutível com hash, incluindo
-      um pacote Windows assinado (MSIX ou instalador, não os dois);
-      decidir abertura do
-      repositório e publicação.
+      nome/telefone/bairro opcionais, data/hora, GPS opcional,
+      foto/print, busca, lista em lotes, histórico do endereço,
+      origem/autoria e lixeira.
+- [ ] 7. Segurança: senha com Argon2id do OpenSSL, código de
+      recuperação, banco e fotos cifrados, bloqueio configurável.
+      Dado real só depois deste item e do próximo.
+- [ ] 8. Cópia de segurança/restauração cifrada sem duplicar + lembrete.
+- [ ] 9. CLI `rnh`: novo, buscar, listar, mostrar, tipos, cópia.
+- [ ] 10. GUI Android: Material 3, captura limpa, menu hambúrguer,
+      tema claro/escuro/automático, primeiro uso/tutorial,
+      compartilhar, configurações e Sobre.
+- [ ] 11. Uso real na rota por duas semanas; corrigir o que atrapalhar
+      antes de avançar.
+
+## Marco 2 — central e sincronização local
+
+- [ ] 12. Papéis coletor/central/ambos, pareamento por QR/código,
+      permissão por aparelho e revogação.
+- [ ] 13. Sincronização somente na rede local: manifesto incremental,
+      pedaços retomáveis, sem duplicar, conflito explícito e
+      confirmação de recebimento.
+- [ ] 14. Central com vários coletores, separada por origem/autoria;
+      GUI Linux e CLI como central.
+
+## Marco 3 — fechamento de produto
+
+- [ ] 15. GUI e CLI Windows; um pacote assinado (MSIX ou instalador,
+      não os dois); aviso de firewall documentado.
+- [ ] 16. Vídeo curto, arquivos, widget e biometria.
+- [ ] 17. Endurecimento: revisão red/blue, testes negativos, fuzzing,
+      SBOM, acessibilidade, desempenho em aparelho fraco e rota real
+      com mais usuários.
+- [ ] 18. Release assinada e build reprodutível com hash; decidir
+      abertura do repositório e publicação.
 
 Fora da v1: iOS, web, conta, nuvem/sincronização online, relatório
 formal, áudio, OCR, mapa embutido, assinatura/pago.

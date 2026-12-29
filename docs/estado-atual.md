@@ -16,13 +16,17 @@ Atualizado em 2026-12-28.
   opcional (Android, Linux e Windows no fechamento), SQLCipher,
   OpenSSL 3.5 LTS e CMake/Ninja; papéis coletor/central/ambos,
   pareamento por QR/código e sincronização somente na rede local.
-  Matriz de versões e cortes em `versoes.md`. Ver decisões 15 a 19.
+  Matriz de versões e cortes em `versoes.md`. Proposta profissional
+  revisada aprovada, com construção em marcos 0 a 3: provas técnicas,
+  produto pessoal utilizável, central/sincronização e fechamento.
+  Ver decisões 15 a 20.
 
 ## Próximo passo
 
-Fase 2 do plano: core C++20 (`librnh`) portável, com domínio, ABI C
-pequena, testes e CI em Linux e Windows, nas versões de `versoes.md`.
-CLI completa em seguida; GUI Flutter depois.
+Marco 0, fase 2 do plano: core C++20 (`librnh`) mínimo e portável,
+com domínio, ABI C pequena, testes e CI em Linux e Windows, nas
+versões de `versoes.md`. Depois, as provas de SQLCipher/OpenSSL,
+Flutter/FFI e TLS local.
 
 ## Pendências de decisão
 
