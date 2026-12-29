@@ -5,55 +5,54 @@ Atualizado em 2026-12-29.
 ## Onde estamos
 
 - Produto definido e aprovado por Marcelo (ver `especificacao.md` e
-  `proposta-final.md`).
-- Repositório privado `marcelositr/RegistreNaHora`, branch `main`.
-- Licença AGPL-3.0 aplicada. Segundo cérebro em `docs/` criado e
-  auditado em 2026-12-28, com termos e decisões uniformizados.
-- Protótipo descartável "Caderno de Campo" serviu para validar o fluxo;
-  **não é o produto** e não deve ser compartilhado (dados pessoais).
-- Marco 0, item 2 fechado e mergeado na `main` (PR #1, merge
-  `dcd17e9`): esqueleto do core
-  C++20 com domínio inicial (`Endereco` com tipos próprios `Rua` e
-  `Numero`, `NormalizadorDeRua`), ABI C pequena, testes Catch2 e
-  presets CMake. Verificação local rodada por Marcelo no `penguin` em
-  2026-12-28: 7/7 testes, clang-format e clang-tidy limpos. GitHub
-  Actions foi removido por decisão de Marcelo: nada de CI remota
-  enquanto o repositório estiver privado.
-- Stack fechada e enxugada: core C++20 + CLI completa, GUI Dart/Flutter
-  opcional (Android, Linux e Windows no fechamento), SQLCipher,
-  OpenSSL 3.5 LTS e CMake/Ninja; papéis coletor/central/ambos,
-  pareamento por QR/código e sincronização somente na rede local.
-  Matriz de versões e cortes em `versoes.md`. Proposta profissional
-  revisada aprovada, com construção em marcos 0 a 3: provas técnicas,
-  produto pessoal utilizável, central/sincronização e fechamento.
-  Ver decisões 15 a 20.
+  `proposta-final.md`). Repositório privado, licença AGPL-3.0.
+  Protótipo descartável "Caderno de Campo" validou o fluxo; não é o
+  produto e não deve ser compartilhado.
+- Stack fechada e enxugada (`versoes.md`): core C++20 + CLI completa,
+  GUI Dart/Flutter opcional (Android, Linux e Windows no fechamento),
+  SQLCipher e OpenSSL 3.5 LTS compilados do fonte, CMake/Ninja.
+  Papéis coletor/central/ambos, pareamento por QR/código e
+  sincronização somente na rede local. Sem GitHub Actions enquanto o
+  repositório estiver privado; testes locais quem roda é Marcelo.
+- **Marco 0 fechado** (resta só a prova Windows do item 3, quando
+  houver máquina com Visual Studio):
+  - Item 2, core mínimo: PR #1 (`dcd17e9`), 7/7, format/tidy limpos.
+  - Item 3, SQLCipher 4.22.0 + OpenSSL 3.5.10 do fonte: PR #2
+    (`460f5e7`); Linux 8/8 e Android armeabi-v7a no Galaxy A01 de
+    rota (NDK r28c, 15 asserções).
+  - Item 4, Flutter chamando o core por FFI: PR #3 (`9eeb217`);
+    verde no A01 e no Linux (Gentoo, GTK X+Wayland).
+  - Item 5, identidade Ed25519 + canal TLS 1.3 mútuo com impressão
+    digital conferida e impostor rejeitado: PR #4 (`dad1004`), 9/9.
+- **Marco 1 em andamento:**
+  - Item 6, captura e organização no core: PR #5 (`3722e91`), 17/17.
+    Registro, tipos por área, repositório atrás de interface (em
+    memória), busca normalizada em lotes, autopreenchimento de rua,
+    histórico do endereço, lixeira de 30 dias, anexos com limites e
+    texto de compartilhar.
+  - Item 7, segurança, primeira fatia verde na branch
+    `fase-07-seguranca` em 2026-12-29 (18/18): cofre com chave
+    aleatória embrulhada por senha e código de recuperação via
+    Argon2id do OpenSSL (19 MiB/t=2/p=1) + AES-256-GCM, troca de
+    senha sem recifrar e anexo cifrado com a chave do cofre.
+    Falta ligar o banco SQLCipher ao repositório e o bloqueio.
 
-- Marco 0, item 3: provas Linux e Android verdes e mergeadas na
-  `main` (PR #2, merge `460f5e7`) em 2026-12-29: SQLCipher 4.22.0 +
-  OpenSSL 3.5.10 estáticos do fonte; Linux 8/8 testes no penguin;
-  Android armeabi-v7a com NDK r28c rodando no Galaxy A01 de rota,
-  15 asserções, abrindo com a chave certa e rejeitando a errada.
-  Falta a prova Windows (MSVC) para fechar o item.
-- Marco 0, item 4 fechado na branch `fase-04-flutter` em
-  2026-12-29: Flutter 3.50.4 chamando o core por FFI, tela de prova
-  mostrando ABI v1 e rua normalizada pelo core no Galaxy A01 de
-  rota (armeabi-v7a, APK debug) e no Linux (Gentoo; GTK precisou
-  dos backends X e Wayland juntos para linkar o motor Flutter).
+## Ambientes de validação
 
-- Marco 0, item 4 mergeado na `main` pelo PR #3 (`9eeb217`) e
-  item 5 fechado na branch `fase-05-tls` em 2026-12-29: identidade
-  do aparelho (Ed25519, certificado autoassinado, impressão digital
-  SHA-256) e canal TLS 1.3 mútuo no core, sem socket, com impostor
-  de outra impressão digital rejeitado; 9/9 testes no Gentoo.
+- Chromebook `penguin` (Crostini Debian 13): ambiente descartável do
+  projeto; adb só com USB compartilhado pelo ChromeOS e servidor
+  como root (conserto definitivo: regra udev + grupo plugdev).
+- PC Gentoo `gentoo-btw`: ambiente principal atual, Flutter/JDK 17/
+  NDK r28c na home; adb no A01 só por Wi-Fi (controlador USB EHCI
+  derruba transferência grande). Celular de rota: Galaxy A01
+  (SM-A015M), Android 12, armeabi-v7a.
 
 ## Próximo passo
 
-Merge da branch `fase-06-captura` na `main` com aprovação de
-Marcelo. Marco 0 fechado e mergeado (PR #4, `dad1004`; resta só a
-prova Windows do item 3). Item 6 do marco 1 verde em 2026-12-29
-(17/17). Depois, item 7: segurança (Argon2id, recuperação, banco
-e fotos cifrados). CI remota só depois que o repositório ficar
-público.
+Terminar o item 7 na branch `fase-07-seguranca`: repositório de
+registros sobre SQLCipher com a chave do cofre e bloqueio
+configurável. Depois item 8, cópia de segurança/restauração.
+Dado real só depois dos itens 7 e 8 testados.
 
 ## Pendências de decisão
 

@@ -25,8 +25,10 @@ para o grupo em dois toques — sem explicar nada.
 
 ## Estado
 
-Produto definido, código ainda não iniciado. Repositório privado por
-enquanto; abrir é decisão do autor.
+Em construção: marco 0 (provas técnicas) fechado e marco 1 (produto
+pessoal utilizável) em andamento — captura e organização no core
+prontas, segurança em curso. Repositório privado por enquanto; abrir
+é decisão do autor.
 Licença AGPL-3.0 (ver `LICENSE`).
 
 ## Segundo cérebro

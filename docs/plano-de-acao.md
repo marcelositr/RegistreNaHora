@@ -40,7 +40,9 @@ por Marcelo.
       limites e texto de compartilhar).
 - [ ] 7. Segurança: senha com Argon2id do OpenSSL, código de
       recuperação, banco e fotos cifrados, bloqueio configurável.
-      Dado real só depois deste item e do próximo.
+      Dado real só depois deste item e do próximo. Cofre verde em
+      2026-12-29 (18/18); falta banco SQLCipher no repositório e
+      bloqueio configurável.
 - [ ] 8. Cópia de segurança/restauração cifrada sem duplicar + lembrete.
 - [ ] 9. CLI `rnh`: novo, buscar, listar, mostrar, tipos, cópia.
 - [ ] 10. GUI Android: Material 3, captura limpa, menu hambúrguer,
