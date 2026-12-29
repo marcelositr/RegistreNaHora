@@ -19,6 +19,9 @@ if(RNH_COM_SQLCIPHER)
 endif()
 
 add_subdirectory(core)
+if(RNH_COM_SQLCIPHER)
+    add_subdirectory(cli)
+endif()
 
 if(RNH_BUILD_TESTS)
     enable_testing()
