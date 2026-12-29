@@ -10,11 +10,20 @@
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <sstream>
 #include <map>
 #include <string>
 #include <vector>
 
+#include <arpa/inet.h>
+#include <netinet/in.h>
+#include <poll.h>
+#include <sys/socket.h>
+#include <unistd.h>
+
+#include "rnh/canal_tls.hpp"
 #include "rnh/compartilhar.hpp"
+#include "rnh/sincronizacao.hpp"
 #include "rnh/copia_de_seguranca.hpp"
 #include "rnh/repositorio_sqlcipher.hpp"
 
@@ -296,6 +305,244 @@ int copia(Sessao& sessao, const std::vector<std::string>& args) {
     throw std::runtime_error("uso: rnh copia criar|restaurar <arquivo>");
 }
 
+
+// ---- Central e sincronização (marco 2) ----
+// Identidade guardada cifrada com a chave do cofre; pares pareados
+// em pares.txt (nome, impressão digital). Rede só local, acionada
+// pela pessoa: central escuta, coletor conecta.
+
+IdentidadeDoAparelho identidade(Sessao& sessao) {
+    const fs::path arquivo = sessao.pasta / "identidade.cifrado";
+    const std::string nome = lerArquivo(sessao.pasta / "nome.txt");
+    if (fs::exists(arquivo)) {
+        const std::string cifrado = lerArquivo(arquivo);
+        auto claro = decifrarComChaveDoCofre(
+            sessao.chave, Bytes(cifrado.begin(), cifrado.end()));
+        if (claro) {
+            return IdentidadeDoAparelho::importar(
+                nome, std::string(claro->begin(), claro->end()));
+        }
+    }
+    auto nova = IdentidadeDoAparelho::gerar(nome.empty() ? "aparelho" : nome);
+    const std::string pem = nova.exportar();
+    gravarArquivo(arquivo,
+        cifrarComChaveDoCofre(sessao.chave, Bytes(pem.begin(), pem.end())));
+    return nova;
+}
+
+std::map<std::string, std::string> pares(Sessao& sessao) {
+    std::map<std::string, std::string> lista;
+    std::istringstream linhas(lerArquivo(sessao.pasta / "pares.txt"));
+    std::string linha;
+    while (std::getline(linhas, linha)) {
+        const auto tab = linha.find('\t');
+        if (tab != std::string::npos) {
+            lista[linha.substr(0, tab)] = linha.substr(tab + 1);
+        }
+    }
+    return lista;
+}
+
+void enviarTudo(int soquete, const std::vector<std::uint8_t>& bytes) {
+    std::size_t enviado = 0;
+    while (enviado < bytes.size()) {
+        const ssize_t n = ::send(soquete, bytes.data() + enviado,
+            bytes.size() - enviado, 0);
+        if (n <= 0) throw std::runtime_error("conexão caiu ao enviar");
+        enviado += static_cast<std::size_t>(n);
+    }
+}
+
+// Bombeia socket <-> TLS até o handshake fechar.
+void bombear(int soquete, CanalTls& canal) {
+    while (!canal.handshakeConcluido()) {
+        enviarTudo(soquete, canal.bytesParaEnviar());
+        if (canal.avancarHandshake()) break;
+        pollfd pfd{ soquete, POLLIN, 0 };
+        if (::poll(&pfd, 1, 30000) <= 0) {
+            throw std::runtime_error("tempo esgotado no pareamento");
+        }
+        std::array<std::uint8_t, 8192> buffer{};
+        const ssize_t n = ::recv(soquete, buffer.data(), buffer.size(), 0);
+        if (n <= 0) throw std::runtime_error("o outro lado fechou");
+        canal.receberBytes(
+            std::span<const std::uint8_t>(buffer.data(), static_cast<std::size_t>(n)));
+    }
+    enviarTudo(soquete, canal.bytesParaEnviar());
+}
+
+// Quadro com tamanho na frente, dentro da sessão TLS.
+void enviarQuadro(int soquete, CanalTls& canal, const std::string& dado) {
+    canal.enviar(std::to_string(dado.size()) + "\n" + dado);
+    enviarTudo(soquete, canal.bytesParaEnviar());
+}
+
+std::string receberQuadro(int soquete, CanalTls& canal, std::string& resto) {
+    auto encher = [&]() {
+        pollfd pfd{ soquete, POLLIN, 0 };
+        if (::poll(&pfd, 1, 60000) <= 0) throw std::runtime_error("tempo esgotado");
+        std::array<std::uint8_t, 8192> buffer{};
+        const ssize_t n = ::recv(soquete, buffer.data(), buffer.size(), 0);
+        if (n <= 0) throw std::runtime_error("o outro lado fechou");
+        canal.receberBytes(
+            std::span<const std::uint8_t>(buffer.data(), static_cast<std::size_t>(n)));
+        resto += canal.receber();
+    };
+    while (resto.find('\n') == std::string::npos) encher();
+    const std::size_t quebra = resto.find('\n');
+    const std::size_t tamanho = std::stoul(resto.substr(0, quebra));
+    while (resto.size() < quebra + 1 + tamanho) encher();
+    std::string dado = resto.substr(quebra + 1, tamanho);
+    resto.erase(0, quebra + 1 + tamanho);
+    return dado;
+}
+
+DadosDaCopia dadosParaEnviar(Sessao& sessao, const std::vector<std::string>& ids) {
+    DadosDaCopia dados;
+    dados.tipos = sessao.repositorio.carregarTipos();
+    for (const std::string& id : ids) {
+        auto registro = sessao.repositorio.porId(id);
+        if (!registro) continue;
+        dados.registros.push_back(*registro);
+        for (const Anexo& anexo : sessao.repositorio.doRegistro(id)) {
+            const std::string cifrado = lerArquivo(
+                sessao.pasta / "anexos" / (anexo.id() + ".cifrado"));
+            auto conteudo = decifrarComChaveDoCofre(
+                sessao.chave, Bytes(cifrado.begin(), cifrado.end()));
+            dados.anexos.push_back(
+                AnexoComConteudo{ anexo, conteudo.value_or(Bytes{}) });
+        }
+    }
+    return dados;
+}
+
+void aplicarRecebidos(Sessao& sessao, const DadosDaCopia& dados) {
+    Sincronizacao::aplicar(sessao.repositorio, dados.registros);
+    CatalogoDeTipos tipos = sessao.repositorio.carregarTipos();
+    for (const Tipo& tipo : dados.tipos.listar()) {
+        if (!tipos.contem(tipo.nome)) tipos.adicionar(tipo.nome);
+    }
+    sessao.repositorio.salvarTipos(tipos);
+    for (const AnexoComConteudo& item : dados.anexos) {
+        sessao.repositorio.salvar(item.anexo);
+        const fs::path destino =
+            sessao.pasta / "anexos" / (item.anexo.id() + ".cifrado");
+        if (!fs::exists(destino)) {
+            gravarArquivo(destino,
+                cifrarComChaveDoCofre(sessao.chave, item.conteudo));
+        }
+    }
+}
+
+// Conversa de sincronização: manifestos trocados, cada lado manda o
+// que o outro não tem e aplica o que recebe. Simétrico.
+void conversar(Sessao& sessao, int soquete, CanalTls& canal) {
+    std::string resto;
+    std::string meuManifesto;
+    for (const auto& item : Sincronizacao::manifesto(sessao.repositorio)) {
+        meuManifesto += item.id + "\t" + std::to_string(item.ultimaMexida) + "\n";
+    }
+    enviarQuadro(soquete, canal, meuManifesto);
+    const std::string dele = receberQuadro(soquete, canal, resto);
+    std::vector<ItemDoManifesto> manifestoDele;
+    std::istringstream linhas(dele);
+    std::string linha;
+    while (std::getline(linhas, linha)) {
+        const auto tab = linha.find('\t');
+        if (tab != std::string::npos) {
+            manifestoDele.push_back(
+                { linha.substr(0, tab), std::stoll(linha.substr(tab + 1)) });
+        }
+    }
+    const PlanoDeSincronizacao plano = Sincronizacao::planejar(
+        Sincronizacao::manifesto(sessao.repositorio), manifestoDele);
+    enviarQuadro(soquete, canal,
+        serializarDados(dadosParaEnviar(sessao, plano.enviar)));
+    const std::string recebido = receberQuadro(soquete, canal, resto);
+    auto dados = desserializarDados(recebido);
+    if (!dados) throw std::runtime_error("dados do outro lado quebrados");
+    aplicarRecebidos(sessao, *dados);
+    std::cout << "Sincronizado: enviei " << plano.enviar.size()
+              << ", recebi " << dados->registros.size() << " registro(s).\n";
+}
+
+int parear(Sessao& sessao, const Opcoes& opcoes) {
+    auto eu = identidade(sessao);
+    std::cout << "Este aparelho: " << eu.nome() << "\nImpressão digital: "
+              << eu.impressaoDigital() << "\n";
+    if (opcoes.count("nome") && opcoes.count("impressao")) {
+        std::ofstream saida(sessao.pasta / "pares.txt", std::ios::app);
+        saida << opcoes.at("nome") << "\t" << opcoes.at("impressao") << "\n";
+        std::cout << "Pareado com " << opcoes.at("nome") << ".\n";
+    } else {
+        std::cout << "Para parear: rnh parear --nome \"PC\" --impressao <digital do outro>\n";
+        for (const auto& [nome, impressao] : pares(sessao)) {
+            std::cout << "  pareado: " << nome << " (" << impressao.substr(0, 12) << "...)\n";
+        }
+    }
+    return 0;
+}
+
+int central(Sessao& sessao, const Opcoes& opcoes) {
+    const int porta = opcoes.count("porta") ? std::stoi(opcoes.at("porta")) : 47878;
+    auto eu = identidade(sessao);
+    const auto lista = pares(sessao);
+    if (lista.empty()) throw std::runtime_error("nenhum aparelho pareado; rode rnh parear");
+    const int escuta = ::socket(AF_INET, SOCK_STREAM, 0);
+    int sim = 1;
+    ::setsockopt(escuta, SOL_SOCKET, SO_REUSEADDR, &sim, sizeof(sim));
+    sockaddr_in endereco{};
+    endereco.sin_family = AF_INET;
+    endereco.sin_addr.s_addr = INADDR_ANY;
+    endereco.sin_port = htons(static_cast<std::uint16_t>(porta));
+    if (::bind(escuta, reinterpret_cast<sockaddr*>(&endereco), sizeof(endereco)) != 0 ||
+        ::listen(escuta, 4) != 0) {
+        throw std::runtime_error("não consegui escutar na porta " + std::to_string(porta));
+    }
+    std::cout << "Central escutando na porta " << porta
+              << " (impressão " << eu.impressaoDigital().substr(0, 12)
+              << "...). Ctrl+C para parar.\n";
+    while (true) {
+        const int cliente = ::accept(escuta, nullptr, nullptr);
+        if (cliente < 0) continue;
+        for (const auto& [nome, impressao] : lista) {
+            try {
+                auto canal = CanalTls::servidor(eu, impressao);
+                bombear(cliente, canal);
+                std::cout << "Coletando de " << nome << "...\n";
+                conversar(sessao, cliente, canal);
+                break;
+            } catch (const std::exception& erro) {
+                std::cerr << "tentativa recusada: " << erro.what() << "\n";
+            }
+        }
+        ::close(cliente);
+    }
+}
+
+int sincronizar(Sessao& sessao, const Opcoes& opcoes) {
+    const std::string endereco = exigir(opcoes, "endereco");
+    const int porta = opcoes.count("porta") ? std::stoi(opcoes.at("porta")) : 47878;
+    const auto lista = pares(sessao);
+    if (lista.empty()) throw std::runtime_error("nenhum aparelho pareado; rode rnh parear");
+    auto eu = identidade(sessao);
+    const int soquete = ::socket(AF_INET, SOCK_STREAM, 0);
+    sockaddr_in destino{};
+    destino.sin_family = AF_INET;
+    destino.sin_port = htons(static_cast<std::uint16_t>(porta));
+    if (::inet_pton(AF_INET, endereco.c_str(), &destino.sin_addr) != 1 ||
+        ::connect(soquete, reinterpret_cast<sockaddr*>(&destino), sizeof(destino)) != 0) {
+        throw std::runtime_error("não conectei em " + endereco);
+    }
+    const auto& [nome, impressao] = *lista.begin();
+    auto canal = CanalTls::cliente(eu, impressao);
+    bombear(soquete, canal);
+    std::cout << "Conectado na central " << nome << ".\n";
+    conversar(sessao, soquete, canal);
+    ::close(soquete);
+    return 0;
+}
+
 void ajuda() {
     std::cout
         << "RNH — Registre na Hora\n"
@@ -337,6 +584,15 @@ int main(int argc, char** argv) {
         }
         if (args[0] == "copia") {
             return copia(sessao, args);
+        }
+        if (args[0] == "parear") {
+            return parear(sessao, lerOpcoes(args, 1));
+        }
+        if (args[0] == "central") {
+            return central(sessao, lerOpcoes(args, 1));
+        }
+        if (args[0] == "sincronizar") {
+            return sincronizar(sessao, lerOpcoes(args, 1));
         }
         ajuda();
         return 1;
