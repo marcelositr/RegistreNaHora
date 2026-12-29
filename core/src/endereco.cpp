@@ -18,7 +18,7 @@ std::string aparar(std::string_view texto) {
     return std::string(texto.substr(inicio, fim - inicio + 1));
 }
 
-std::string exigirPreenchido(std::string texto, const char* campo) {
+std::string exigirPreenchido(std::string_view texto, const char* campo) {
     std::string aparado = aparar(texto);
     if (aparado.empty()) {
         throw std::invalid_argument(std::string(campo) + " não pode ser vazio");

@@ -8,3 +8,7 @@ ReferenceAlignment: Left
 AccessModifierOffset: -4
 IndentAccessModifiers: false
 AllowShortIfStatementsOnASingleLine: Never
+AllowShortFunctionsOnASingleLine: All
+AlignAfterOpenBracket: DontAlign
+BinPackParameters: false
+Cpp11BracedListStyle: false

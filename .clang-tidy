@@ -10,6 +10,7 @@ Checks: >
   -modernize-use-trailing-return-type,
   -cppcoreguidelines-macro-usage,
   -modernize-use-using,
-  -performance-enum-size
+  -performance-enum-size,
+  -modernize-use-designated-initializers
 WarningsAsErrors: '*'
 HeaderFilterRegex: 'core/(include|src)/.*'
