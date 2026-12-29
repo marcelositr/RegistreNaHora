@@ -24,7 +24,14 @@ Atualizado em 2026-12-29.
     verde no A01 e no Linux (Gentoo, GTK X+Wayland).
   - Item 5, identidade Ed25519 + canal TLS 1.3 mútuo com impressão
     digital conferida e impostor rejeitado: PR #4 (`dad1004`), 9/9.
-- **Marco 1 em andamento:**
+- **Marco 1 fechado** (uso real na rota por duas semanas antes do
+  marco 2):
+  - Item 10, GUI Android: validada por Marcelo no Galaxy A01 em
+    2026-12-29, em build release com largeHeap (debug estourava a
+    memória ao abrir a câmera: signal 9). Primeiro uso, bloqueio com
+    5 tentativas permanentes e código de recuperação, captura com
+    GPS e fotos múltiplas, tipos gerenciáveis em Configurações,
+    compartilhar em linhas com fotos, tema Material 3 central.
   - Item 6, captura e organização no core: PR #5 (`3722e91`), 17/17.
     Registro, tipos por área, repositório atrás de interface (em
     memória), busca normalizada em lotes, autopreenchimento de rua,

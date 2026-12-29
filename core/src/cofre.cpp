@@ -282,6 +282,18 @@ std::optional<std::string> Cofre::trocarSenha(const std::string& arquivo,
         embrulhar(novaSenha, *chave), lerEmbrulho(arquivo, "recuperacao"));
 }
 
+std::optional<std::string> Cofre::redefinirSenhaComCodigo(
+    const std::string& arquivo,
+    const std::string& codigo,
+    const std::string& novaSenha) {
+    const auto chave = destrancarComCodigo(arquivo, codigo);
+    if (!chave || novaSenha.empty()) {
+        return std::nullopt;
+    }
+    return montarArquivo(
+        embrulhar(novaSenha, *chave), lerEmbrulho(arquivo, "recuperacao"));
+}
+
 Bytes derivarChaveDaSenha(const std::string& senha, const Bytes& sal) {
     return derivarComArgon2id(senha, sal);
 }

@@ -46,7 +46,7 @@ por Marcelo.
       inatividade e espera crescente.
 - [x] 8. Cópia de segurança/restauração cifrada sem duplicar + lembrete.
 - [x] 9. CLI `rnh`: novo, buscar, listar, mostrar, tipos, cópia.
-- [ ] 10. GUI Android: Material 3, captura limpa, menu hambúrguer,
+- [x] 10. GUI Android: Material 3, captura limpa, menu hambúrguer,
       tema claro/escuro/automático, primeiro uso/tutorial,
       compartilhar, configurações e Sobre.
 - [ ] 11. Uso real na rota por duas semanas; corrigir o que atrapalhar
