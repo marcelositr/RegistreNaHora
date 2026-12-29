@@ -156,3 +156,22 @@ TEST_CASE("tipos iniciais por área são enxutos e editáveis") {
     catalogo.adicionar("Leitura impedida");
     REQUIRE(catalogo.listar().size() == 7);
 }
+
+#include "rnh/politica_de_bloqueio.hpp"
+
+TEST_CASE("bloqueio por inatividade e espera crescente nas tentativas") {
+    PoliticaDeBloqueio politica;
+    politica.registrarSucesso(1000);
+    REQUIRE_FALSE(politica.deveBloquear(1000 + 299));
+    REQUIRE(politica.deveBloquear(1000 + 300));
+
+    REQUIRE(politica.registrarTentativaErrada(2000) == 0);
+    REQUIRE(politica.registrarTentativaErrada(2000) == 0);
+    REQUIRE(politica.registrarTentativaErrada(2000) == 5);
+    REQUIRE_FALSE(politica.podeTentar(2004));
+    REQUIRE(politica.podeTentar(2005));
+    REQUIRE(politica.registrarTentativaErrada(2005) == 15);
+
+    politica.registrarSucesso(3000);
+    REQUIRE(politica.registrarTentativaErrada(3000) == 0);
+}
