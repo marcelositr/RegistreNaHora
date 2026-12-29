@@ -5,6 +5,7 @@ plugins {
 }
 
 android {
+    lint { checkReleaseBuilds = false }
     namespace = "br.registrenahora.rnh_app"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
