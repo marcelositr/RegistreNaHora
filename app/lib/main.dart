@@ -8,6 +8,8 @@ import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:local_auth/local_auth.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -325,6 +327,53 @@ class _TelaDePrimeiroUsoState extends State<TelaDePrimeiroUso> {
   }
 }
 
+// Biometria: a senha fica no cofre seguro do Android (Keystore),
+// liberada só depois da digital/rosto. Sem biometria no aparelho,
+// o recurso simplesmente não aparece.
+class Biometria {
+  static const _cofre = FlutterSecureStorage();
+  static final _auth = LocalAuthentication();
+
+  static Future<bool> disponivel() async {
+    try {
+      return await _auth.canCheckBiometrics &&
+          (await _auth.getAvailableBiometrics()).isNotEmpty;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<bool> ativada() async =>
+      (await _cofre.read(key: 'senha_biometria')) != null;
+
+  static Future<bool> ativar(String senha) async {
+    try {
+      final ok = await _auth.authenticate(
+          localizedReason: 'Confirme para ativar a biometria no RNH',
+          biometricOnly: true);
+      if (!ok) return false;
+      await _cofre.write(key: 'senha_biometria', value: senha);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<void> desativar() =>
+      _cofre.delete(key: 'senha_biometria');
+
+  static Future<String?> destrancar() async {
+    try {
+      final ok = await _auth.authenticate(
+          localizedReason: 'Destrancar o RNH', biometricOnly: true);
+      if (!ok) return null;
+      return _cofre.read(key: 'senha_biometria');
+    } catch (_) {
+      return null;
+    }
+  }
+}
+
 class TelaDeBloqueio extends StatefulWidget {
   const TelaDeBloqueio(
       {super.key,
@@ -348,6 +397,7 @@ class _TelaDeBloqueioState extends State<TelaDeBloqueio> {
   int _errosDeSenha = 0;
   int _errosDeCodigo = 0;
   bool _soCodigo = false;
+  bool _biometria = false;
 
   // A contagem mora em arquivo: fechar e abrir o app não zera nada.
   Future<File> _arquivoDeTentativas() async {
@@ -359,6 +409,7 @@ class _TelaDeBloqueioState extends State<TelaDeBloqueio> {
   void initState() {
     super.initState();
     _carregarTentativas();
+    Biometria.ativada().then((v) { if (mounted) setState(() => _biometria = v); });
   }
 
   Future<void> _carregarTentativas() async {
@@ -449,6 +500,18 @@ class _TelaDeBloqueioState extends State<TelaDeBloqueio> {
             const SizedBox(height: 16),
             if (!_soCodigo)
               FilledButton(onPressed: _tentar, child: const Text('Abrir')),
+            if (_biometria && !_soCodigo) ...[
+              const SizedBox(height: 12),
+              OutlinedButton(
+                onPressed: () async {
+                  final senha = await Biometria.destrancar();
+                  if (senha != null && widget.aoDestrancar(senha)) {
+                    _gravarTentativas(0);
+                  }
+                },
+                child: const Text('Usar biometria'),
+              ),
+            ],
             if (_errosDeSenha >= 3 || _soCodigo) ...[
               const SizedBox(height: 24),
               const Divider(),
@@ -1175,6 +1238,59 @@ class _TelaDeConfiguracoesState extends State<TelaDeConfiguracoes> {
               }
             },
             child: const Text('Mudar senha'),
+          ),
+          const Divider(height: 32),
+          FutureBuilder<bool>(
+            future: Biometria.disponivel(),
+            builder: (context, disponivel) {
+              if (disponivel.data != true) {
+                return const ListTile(
+                  leading: Icon(Icons.fingerprint),
+                  title: Text('Biometria'),
+                  subtitle: Text('Este aparelho não tem biometria cadastrada.'),
+                );
+              }
+              return FutureBuilder<bool>(
+                future: Biometria.ativada(),
+                builder: (context, ativada) => SwitchListTile(
+                  secondary: const Icon(Icons.fingerprint),
+                  title: const Text('Destrancar com biometria'),
+                  subtitle: const Text(
+                      'A senha continua valendo; a digital só acelera.'),
+                  value: ativada.data ?? false,
+                  onChanged: (ligar) async {
+                    if (!ligar) {
+                      await Biometria.desativar();
+                    } else {
+                      final senha = await showDialog<String>(
+                        context: context,
+                        builder: (context) {
+                          final campo = TextEditingController();
+                          return AlertDialog(
+                            title: const Text('Digite sua senha'),
+                            content: TextField(
+                                controller: campo, obscureText: true),
+                            actions: [
+                              TextButton(
+                                  onPressed: () => Navigator.pop(context),
+                                  child: const Text('Cancelar')),
+                              FilledButton(
+                                  onPressed: () =>
+                                      Navigator.pop(context, campo.text),
+                                  child: const Text('Ativar')),
+                            ],
+                          );
+                        },
+                      );
+                      if (senha != null && senha.isNotEmpty) {
+                        await Biometria.ativar(senha);
+                      }
+                    }
+                    if (context.mounted) setState(() {});
+                  },
+                ),
+              );
+            },
           ),
           const Divider(height: 32),
           ListTile(
