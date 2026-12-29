@@ -49,6 +49,9 @@ endif()
 # Biblioteca compartilhada que a GUI Flutter carrega por FFI.
 # O nome de saída é librnh.so nas três plataformas.
 add_library(rnh_shared SHARED src/rnh_abi.cpp)
+if(RNH_COM_SQLCIPHER)
+    target_sources(rnh_shared PRIVATE src/rnh_app_abi.cpp)
+endif()
 add_library(rnh::shared ALIAS rnh_shared)
 target_link_libraries(rnh_shared PRIVATE rnh_core)
 set_target_properties(rnh_shared PROPERTIES OUTPUT_NAME rnh)
