@@ -27,7 +27,8 @@ if(RNH_COM_SQLCIPHER)
         src/canal_tls.cpp
         src/cofre.cpp
         src/repositorio_sqlcipher.cpp
-        src/copia_de_seguranca.cpp)
+        src/copia_de_seguranca.cpp
+        src/rede_local.cpp)
     target_link_libraries(rnh_core PUBLIC rnh_sqlcipher_lib rnh_ssl_lib rnh_crypto_lib)
     if(ANDROID)
         target_link_libraries(rnh_core PUBLIC log)
