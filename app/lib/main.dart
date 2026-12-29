@@ -715,8 +715,8 @@ class _TelaDeCapturaState extends State<TelaDeCaptura> {
                   try {
                     final imagem = await ImagePicker().pickImage(
                         source: ImageSource.camera,
-                        maxWidth: 1280,
-                        imageQuality: 70,
+                        maxWidth: 1024,
+                        imageQuality: 60,
                         requestFullMetadata: false);
                     if (imagem != null) setState(() => _fotos.add(imagem.path));
                   } catch (_) {
@@ -738,8 +738,8 @@ class _TelaDeCapturaState extends State<TelaDeCaptura> {
                   try {
                     final imagem = await ImagePicker().pickImage(
                         source: ImageSource.gallery,
-                        maxWidth: 1280,
-                        imageQuality: 70,
+                        maxWidth: 1024,
+                        imageQuality: 60,
                         requestFullMetadata: false);
                     if (imagem != null) setState(() => _fotos.add(imagem.path));
                   } catch (_) {
@@ -1031,17 +1031,6 @@ class _TelaDeConfiguracoesState extends State<TelaDeConfiguracoes> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          ListTile(
-            leading: const Icon(Icons.label),
-            title: const Text('Tipos de registro'),
-            subtitle: const Text(
-                'Cadastrar, editar, excluir e mostrar/ocultar na captura'),
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute<void>(
-                  builder: (context) => TelaDeTipos(core: widget.core)),
-            ),
-          ),
           const Divider(height: 32),
           Text('Mudar senha',
               style: Theme.of(context).textTheme.titleMedium),
@@ -1091,6 +1080,17 @@ class _TelaDeConfiguracoesState extends State<TelaDeConfiguracoes> {
             child: const Text('Mudar senha'),
           ),
           const Divider(height: 32),
+          ListTile(
+            leading: const Icon(Icons.label),
+            title: const Text('Tipos de registro'),
+            subtitle: const Text(
+                'Cadastrar, editar, excluir e mostrar/ocultar na captura'),
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(
+                  builder: (context) => TelaDeTipos(core: widget.core)),
+            ),
+          ),
           ListTile(
             leading: const Icon(Icons.backup),
             title: const Text('Cópia de segurança'),
