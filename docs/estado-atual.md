@@ -30,9 +30,12 @@ Atualizado em 2026-12-28.
 
 ## Próximo passo
 
-Item 3 do marco 0, em branch nova a partir da `main`: provar
-SQLCipher do fonte com OpenSSL em Android, Linux e Windows.
-CI remota só depois que o repositório ficar público.
+Item 3 do marco 0, na branch `fase-03-sqlcipher`: prova Linux
+verde em 2026-12-29 (SQLCipher 4.22.0 + OpenSSL 3.5.10 estáticos
+do fonte; 8/8 testes, incluindo abrir com a chave certa, rejeitar
+a errada e conferir o provedor). Faltam as provas Android (NDK)
+e Windows (MSVC) para fechar o item. CI remota só depois que o
+repositório ficar público.
 
 ## Pendências de decisão
 
