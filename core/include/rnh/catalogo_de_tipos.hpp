@@ -9,6 +9,8 @@ namespace rnh {
 struct Tipo {
     std::string nome;
     int ordem = 0;
+    // Oculto não aparece na captura, mas continua existindo.
+    bool oculto = false;
 };
 
 /*
@@ -31,6 +33,8 @@ public:
     // existente sem duplicar.
     Tipo adicionar(std::string_view nome);
     void renomear(std::string_view atual, std::string_view novoNome);
+    void remover(std::string_view nome);
+    void definirOculto(std::string_view nome, bool oculto);
     void moverParaOrdem(std::string_view nome, int novaOrdem);
     [[nodiscard]] bool contem(std::string_view nome) const;
     [[nodiscard]] std::vector<Tipo> listar() const;

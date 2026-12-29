@@ -300,14 +300,46 @@ class _TelaDeBloqueioState extends State<TelaDeBloqueio> {
   int _errosDeCodigo = 0;
   bool _soCodigo = false;
 
+  // A contagem mora em arquivo: fechar e abrir o app não zera nada.
+  Future<File> _arquivoDeTentativas() async {
+    final documentos = await getApplicationDocumentsDirectory();
+    return File('${documentos.path}/rnh/tentativas.txt');
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _carregarTentativas();
+  }
+
+  Future<void> _carregarTentativas() async {
+    final arquivo = await _arquivoDeTentativas();
+    if (await arquivo.exists()) {
+      final erros = int.tryParse((await arquivo.readAsString()).trim()) ?? 0;
+      setState(() {
+        _errosDeSenha = erros;
+        _soCodigo = erros >= 5;
+      });
+    }
+  }
+
+  Future<void> _gravarTentativas(int erros) async {
+    final arquivo = await _arquivoDeTentativas();
+    await arquivo.writeAsString('$erros');
+  }
+
   void _tentar() {
     if (_soCodigo) return;
-    if (widget.aoDestrancar(_senha.text)) return;
+    if (widget.aoDestrancar(_senha.text)) {
+      _gravarTentativas(0);
+      return;
+    }
     setState(() {
       _errada = true;
       _errosDeSenha++;
       if (_errosDeSenha >= 5) _soCodigo = true;
     });
+    _gravarTentativas(_errosDeSenha);
   }
 
   void _tentarCodigo() {
@@ -317,6 +349,7 @@ class _TelaDeBloqueioState extends State<TelaDeBloqueio> {
       return;
     }
     if (widget.aoDestrancarComCodigo(_codigo.text.trim(), _novaSenha.text)) {
+      _gravarTentativas(0);
       return;
     }
     setState(() => _errosDeCodigo++);
@@ -327,13 +360,11 @@ class _TelaDeBloqueioState extends State<TelaDeBloqueio> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Padding(
+      body: ListView(
         padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text('RNH',
+        children: [
+          const SizedBox(height: 48),
+          Text('RNH',
                 style: Theme.of(context).textTheme.displayMedium,
                 textAlign: TextAlign.center),
             const Text('Registre na Hora', textAlign: TextAlign.center),
@@ -395,8 +426,7 @@ class _TelaDeBloqueioState extends State<TelaDeBloqueio> {
                   onPressed: _tentarCodigo,
                   child: const Text('Redefinir senha e abrir')),
             ],
-          ],
-        ),
+        ],
       ),
     );
   }
@@ -454,43 +484,6 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
                 Navigator.pop(context);
                 _mostrarTexto(
                     context, 'Tipos', widget.core.tipos().join('\n'));
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.backup),
-              title: const Text('Cópia de segurança'),
-              onTap: () {
-                Navigator.pop(context);
-                _copia(context);
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.brightness_6),
-              title: const Text('Tema'),
-              subtitle: Text(switch (widget.temaAtual) {
-                ThemeMode.system => 'Automático',
-                ThemeMode.light => 'Claro (sol)',
-                ThemeMode.dark => 'Escuro',
-              }),
-              onTap: () => widget.aoTrocarTema(switch (widget.temaAtual) {
-                ThemeMode.system => ThemeMode.light,
-                ThemeMode.light => ThemeMode.dark,
-                ThemeMode.dark => ThemeMode.system,
-              }),
-            ),
-            ListTile(
-              leading: const Icon(Icons.school),
-              title: const Text('Tutorial'),
-              onTap: () {
-                Navigator.pop(context);
-                _mostrarTexto(
-                    context,
-                    'Tutorial',
-                    '1. Logradouro, número e tipo: salvou.\n'
-                        '2. Foto do talão ou do portão entra no registro.\n'
-                        '3. Para achar depois, busque pelo logradouro.\n'
-                        '4. Compartilhar manda o texto pronto pro WhatsApp.\n'
-                        '5. Faça cópia de segurança de vez em quando.');
               },
             ),
             ListTile(
@@ -602,6 +595,7 @@ class _TelaDeCapturaState extends State<TelaDeCaptura> {
   final _nome = TextEditingController();
   final _telefone = TextEditingController();
   String? _tipo;
+  late final List<String> _tipos = widget.core.tipos();
   final List<String> _fotos = [];
   double _latitude = 0;
   double _longitude = 0;
@@ -638,7 +632,7 @@ class _TelaDeCapturaState extends State<TelaDeCaptura> {
           spacing: 8,
           runSpacing: 8,
           children: [
-            for (final tipo in widget.core.tipos())
+            for (final tipo in _tipos)
               ChoiceChip(
                 label: Text(tipo),
                 selected: _tipo == tipo,
@@ -662,8 +656,9 @@ class _TelaDeCapturaState extends State<TelaDeCaptura> {
                   try {
                     final imagem = await ImagePicker().pickImage(
                         source: ImageSource.camera,
-                        maxWidth: 1600,
-                        imageQuality: 80);
+                        maxWidth: 1280,
+                        imageQuality: 70,
+                        requestFullMetadata: false);
                     if (imagem != null) setState(() => _fotos.add(imagem.path));
                   } catch (_) {
                     if (mounted) {
@@ -684,8 +679,9 @@ class _TelaDeCapturaState extends State<TelaDeCaptura> {
                   try {
                     final imagem = await ImagePicker().pickImage(
                         source: ImageSource.gallery,
-                        maxWidth: 1600,
-                        imageQuality: 80);
+                        maxWidth: 1280,
+                        imageQuality: 70,
+                        requestFullMetadata: false);
                     if (imagem != null) setState(() => _fotos.add(imagem.path));
                   } catch (_) {
                     if (mounted) {
@@ -813,17 +809,25 @@ class TelaDeRegistros extends StatefulWidget {
 
 class _TelaDeRegistrosState extends State<TelaDeRegistros> {
   String _busca = '';
+  List<List<String>>? _resultados;
 
   @override
   Widget build(BuildContext context) {
-    final registros = widget.core.buscar(_busca);
+    final registros = _resultados ??= widget.core.buscar(_busca);
     return Column(
       children: [
         Padding(
           padding: const EdgeInsets.all(16),
           child: SearchBar(
             hintText: 'Buscar logradouro, número, tipo...',
-            onChanged: (texto) => setState(() => _busca = texto),
+            onChanged: (texto) {
+              _busca = texto;
+              Future.delayed(const Duration(milliseconds: 300), () {
+                if (mounted && _busca == texto) {
+                  setState(() => _resultados = widget.core.buscar(texto));
+                }
+              });
+            },
           ),
         ),
         Expanded(
@@ -955,6 +959,18 @@ class _TelaDeConfiguracoesState extends State<TelaDeConfiguracoes> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          ListTile(
+            leading: const Icon(Icons.label),
+            title: const Text('Tipos de registro'),
+            subtitle: const Text(
+                'Cadastrar, editar, excluir e mostrar/ocultar na captura'),
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(
+                  builder: (context) => TelaDeTipos(core: widget.core)),
+            ),
+          ),
+          const Divider(height: 32),
           Text('Mudar senha',
               style: Theme.of(context).textTheme.titleMedium),
           TextField(
@@ -1081,5 +1097,116 @@ class _TelaDeConfiguracoesState extends State<TelaDeConfiguracoes> {
         ],
       ),
     );
+  }
+}
+
+class TelaDeTipos extends StatefulWidget {
+  const TelaDeTipos({super.key, required this.core});
+
+  final Core core;
+
+  @override
+  State<TelaDeTipos> createState() => _TelaDeTiposState();
+}
+
+class _TelaDeTiposState extends State<TelaDeTipos> {
+  final _novo = TextEditingController();
+
+  @override
+  Widget build(BuildContext context) {
+    final tipos = widget.core.tiposDetalhe();
+    return Scaffold(
+      appBar: AppBar(title: const Text('Tipos de registro')),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _novo,
+                  decoration:
+                      const InputDecoration(labelText: 'Novo tipo'),
+                ),
+              ),
+              FilledButton(
+                onPressed: () {
+                  if (_novo.text.trim().isEmpty) return;
+                  widget.core.tipoAdicionar(_novo.text.trim());
+                  _novo.clear();
+                  setState(() {});
+                },
+                child: const Text('Cadastrar'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          for (final tipo in tipos)
+            ListTile(
+              title: Text(tipo[0]),
+              subtitle: Text(
+                  '${tipo[2]} registro(s)${tipo[1] == '1' ? ' · oculto na captura' : ''}'),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    icon: Icon(tipo[1] == '1'
+                        ? Icons.visibility_off
+                        : Icons.visibility),
+                    tooltip: tipo[1] == '1' ? 'Mostrar' : 'Ocultar',
+                    onPressed: () {
+                      widget.core.tipoOcultar(tipo[0], tipo[1] != '1');
+                      setState(() {});
+                    },
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.edit),
+                    tooltip: 'Editar',
+                    onPressed: () => _editar(tipo[0]),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.delete),
+                    tooltip: 'Excluir',
+                    onPressed: () {
+                      final resultado = widget.core.tipoExcluir(tipo[0]);
+                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                          content: Text(resultado == 0
+                              ? 'Tipo excluído.'
+                              : resultado == 2
+                                  ? 'Tem registro usando esse tipo. '
+                                      'Oculta ele em vez de excluir.'
+                                  : 'Não deu para excluir.')));
+                      setState(() {});
+                    },
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _editar(String atual) async {
+    final controlador = TextEditingController(text: atual);
+    final novo = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Editar tipo'),
+        content: TextField(controller: controlador, autofocus: true),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancelar')),
+          FilledButton(
+              onPressed: () => Navigator.pop(context, controlador.text),
+              child: const Text('Salvar')),
+        ],
+      ),
+    );
+    if (novo != null && novo.trim().isNotEmpty) {
+      widget.core.tipoRenomear(atual, novo.trim());
+      setState(() {});
+    }
   }
 }

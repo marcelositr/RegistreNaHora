@@ -24,6 +24,7 @@ typedef _Novo = Int32 Function(
 typedef _AbrirComCodigo = Pointer<Void> Function(
     Pointer<Utf8>, Pointer<Utf8>, Pointer<Utf8>);
 typedef _Exportar = Int32 Function(Pointer<Void>, Pointer<Utf8>, Pointer<Utf8>);
+typedef _TipoOcultar = Int32 Function(Pointer<Void>, Pointer<Utf8>, Int32);
 typedef _Copia = Int32 Function(Pointer<Void>, Pointer<Utf8>);
 typedef _Liberar = Void Function(Pointer<Utf8>);
 
@@ -176,6 +177,37 @@ class Core {
                   int Function(Pointer<Void>, Pointer<Utf8>, Pointer<Utf8>)>(
               'rnh_exportar_anexo')(_app, a, d) ==
           0));
+
+  List<List<String>> tiposDetalhe() => _ler(_lib
+          .lookupFunction<_Texto, Pointer<Utf8> Function(Pointer<Void>)>(
+              'rnh_tipos_detalhe')(_app))
+      .split('\n')
+      .where((l) => l.isNotEmpty)
+      .map((l) => l.split('\t'))
+      .toList();
+
+  bool tipoAdicionar(String nome) => nome.comUtf8((n) => _lib.lookupFunction<
+              _Copia, int Function(Pointer<Void>, Pointer<Utf8>)>(
+          'rnh_tipo_adicionar')(_app, n) ==
+      0);
+
+  bool tipoRenomear(String atual, String novo) => atual.comUtf8((a) =>
+      novo.comUtf8((n) => _lib.lookupFunction<
+                  _Exportar,
+                  int Function(Pointer<Void>, Pointer<Utf8>, Pointer<Utf8>)>(
+              'rnh_tipo_renomear')(_app, a, n) ==
+          0));
+
+  // 0 excluiu, 2 está em uso, 1 erro
+  int tipoExcluir(String nome) => nome.comUtf8((n) => _lib.lookupFunction<
+          _Copia, int Function(Pointer<Void>, Pointer<Utf8>)>(
+      'rnh_tipo_excluir')(_app, n));
+
+  bool tipoOcultar(String nome, bool oculto) => nome.comUtf8((n) =>
+      _lib.lookupFunction<_TipoOcultar,
+              int Function(Pointer<Void>, Pointer<Utf8>, int)>(
+          'rnh_tipo_ocultar')(_app, n, oculto ? 1 : 0) ==
+      0);
 
   bool trocarSenha(String atual, String nova) => atual.comUtf8((a) =>
       nova.comUtf8((n) => _lib.lookupFunction<

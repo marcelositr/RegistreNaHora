@@ -142,9 +142,92 @@ char* rnh_tipos(void* app) {
     auto* sessao = static_cast<App*>(app);
     std::string texto;
     for (const Tipo& tipo : sessao->repositorio.carregarTipos().listar()) {
-        texto += tipo.nome + "\n";
+        if (!tipo.oculto) {
+            texto += tipo.nome + "\n";
+        }
     }
     return duplicar(texto);
+}
+
+// nome, oculto (0/1), quantos registros usam
+char* rnh_tipos_detalhe(void* app) {
+    auto* sessao = static_cast<App*>(app);
+    const auto registros =
+        sessao->repositorio
+            .buscar(FiltroDeBusca{ .incluirLixeira = true, .limite = 100000 })
+            .registros;
+    std::string texto;
+    for (const Tipo& tipo : sessao->repositorio.carregarTipos().listar()) {
+        int usos = 0;
+        for (const Registro& registro : registros) {
+            if (registro.tipo() == tipo.nome) {
+                ++usos;
+            }
+        }
+        texto += tipo.nome + "\t" + (tipo.oculto ? "1" : "0") + "\t" +
+                 std::to_string(usos) + "\n";
+    }
+    return duplicar(texto);
+}
+
+int rnh_tipo_adicionar(void* app, const char* nome) {
+    try {
+        auto* sessao = static_cast<App*>(app);
+        CatalogoDeTipos tipos = sessao->repositorio.carregarTipos();
+        tipos.adicionar(campo(nome));
+        sessao->repositorio.salvarTipos(tipos);
+        return 0;
+    } catch (...) {
+        return 1;
+    }
+}
+
+int rnh_tipo_renomear(void* app, const char* atual, const char* novo_nome) {
+    try {
+        auto* sessao = static_cast<App*>(app);
+        CatalogoDeTipos tipos = sessao->repositorio.carregarTipos();
+        tipos.renomear(campo(atual), campo(novo_nome));
+        sessao->repositorio.salvarTipos(tipos);
+        return 0;
+    } catch (...) {
+        return 1;
+    }
+}
+
+// Só exclui se nenhum registro usa; em uso, devolve 2 para a tela
+// sugerir ocultar em vez de excluir.
+int rnh_tipo_excluir(void* app, const char* nome) {
+    try {
+        auto* sessao = static_cast<App*>(app);
+        const auto registros =
+            sessao->repositorio
+                .buscar(
+                    FiltroDeBusca{ .incluirLixeira = true, .limite = 100000 })
+                .registros;
+        for (const Registro& registro : registros) {
+            if (registro.tipo() == campo(nome)) {
+                return 2;
+            }
+        }
+        CatalogoDeTipos tipos = sessao->repositorio.carregarTipos();
+        tipos.remover(campo(nome));
+        sessao->repositorio.salvarTipos(tipos);
+        return 0;
+    } catch (...) {
+        return 1;
+    }
+}
+
+int rnh_tipo_ocultar(void* app, const char* nome, int oculto) {
+    try {
+        auto* sessao = static_cast<App*>(app);
+        CatalogoDeTipos tipos = sessao->repositorio.carregarTipos();
+        tipos.definirOculto(campo(nome), oculto != 0);
+        sessao->repositorio.salvarTipos(tipos);
+        return 0;
+    } catch (...) {
+        return 1;
+    }
 }
 
 char* rnh_sugerir_ruas(void* app, const char* prefixo) {

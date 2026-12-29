@@ -160,7 +160,7 @@ RepositorioSqlCipher::RepositorioSqlCipher(
         "NULL,"
         " duracao INTEGER);"
         "CREATE TABLE IF NOT EXISTS tipos (nome TEXT PRIMARY KEY, ordem "
-        "INTEGER NOT NULL);";
+        "INTEGER NOT NULL, oculto INTEGER NOT NULL DEFAULT 0);";
     // Chave errada aparece aqui: o SQLCipher não lê o esquema.
     if (sqlite3_exec(banco_, esquema, nullptr, nullptr, &erro) != SQLITE_OK) {
         const std::string mensagem =
@@ -170,6 +170,10 @@ RepositorioSqlCipher::RepositorioSqlCipher(
         banco_ = nullptr;
         throw std::runtime_error(mensagem);
     }
+    // Banco de versão anterior ganha a coluna; se já existe, ignora.
+    sqlite3_exec(banco_,
+        "ALTER TABLE tipos ADD COLUMN oculto INTEGER NOT NULL DEFAULT 0",
+        nullptr, nullptr, nullptr);
 }
 
 RepositorioSqlCipher::~RepositorioSqlCipher() { sqlite3_close(banco_); }
@@ -380,22 +384,26 @@ std::size_t RepositorioSqlCipher::espacoUsadoEmBytes() const {
 void RepositorioSqlCipher::salvarTipos(const CatalogoDeTipos& catalogo) {
     char* erro = nullptr;
     sqlite3_exec(banco_, "BEGIN; DELETE FROM tipos;", nullptr, nullptr, &erro);
-    Comando comando =
-        preparar(banco_, "INSERT INTO tipos (nome, ordem) VALUES (?1, ?2)");
+    Comando comando = preparar(
+        banco_, "INSERT INTO tipos (nome, ordem, oculto) VALUES (?1, ?2, ?3)");
     for (const Tipo& tipo : catalogo.listar()) {
         sqlite3_reset(comando.get());
         ligarTexto(comando.get(), 1, tipo.nome);
         sqlite3_bind_int(comando.get(), 2, tipo.ordem);
+        sqlite3_bind_int(comando.get(), 3, tipo.oculto ? 1 : 0);
         exigir(sqlite3_step(comando.get()), banco_, "salvar tipo");
     }
     sqlite3_exec(banco_, "COMMIT;", nullptr, nullptr, &erro);
 }
 
 CatalogoDeTipos RepositorioSqlCipher::carregarTipos() const {
-    Comando comando = preparar(banco_, "SELECT nome FROM tipos ORDER BY ordem");
+    Comando comando =
+        preparar(banco_, "SELECT nome, oculto FROM tipos ORDER BY ordem");
     CatalogoDeTipos catalogo;
     while (sqlite3_step(comando.get()) == SQLITE_ROW) {
-        catalogo.adicionar(colunaTexto(comando.get(), 0));
+        const std::string nome = colunaTexto(comando.get(), 0);
+        catalogo.adicionar(nome);
+        catalogo.definirOculto(nome, sqlite3_column_int(comando.get(), 1) != 0);
     }
     return catalogo;
 }

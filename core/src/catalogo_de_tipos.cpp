@@ -52,7 +52,7 @@ Tipo CatalogoDeTipos::adicionar(std::string_view nome) {
             return tipo;
         }
     }
-    Tipo novo{ std::string(nome), static_cast<int>(tipos_.size()) };
+    Tipo novo{ std::string(nome), static_cast<int>(tipos_.size()), false };
     tipos_.push_back(novo);
     return novo;
 }
@@ -66,6 +66,25 @@ void CatalogoDeTipos::renomear(
         }
     }
     throw std::invalid_argument("tipo não encontrado para renomear");
+}
+
+void CatalogoDeTipos::remover(std::string_view nome) {
+    const auto posicao = std::find_if(tipos_.begin(), tipos_.end(),
+        [&](const Tipo& tipo) { return mesmoNome(tipo.nome, nome); });
+    if (posicao == tipos_.end()) {
+        throw std::invalid_argument("tipo não encontrado para remover");
+    }
+    tipos_.erase(posicao);
+}
+
+void CatalogoDeTipos::definirOculto(std::string_view nome, bool oculto) {
+    for (Tipo& tipo : tipos_) {
+        if (mesmoNome(tipo.nome, nome)) {
+            tipo.oculto = oculto;
+            return;
+        }
+    }
+    throw std::invalid_argument("tipo não encontrado");
 }
 
 void CatalogoDeTipos::moverParaOrdem(std::string_view nome, int novaOrdem) {
