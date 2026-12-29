@@ -1,6 +1,6 @@
 # Estado atual
 
-Atualizado em 2026-12-28.
+Atualizado em 2026-12-29.
 
 ## Onde estamos
 
@@ -28,16 +28,24 @@ Atualizado em 2026-12-28.
   produto pessoal utilizável, central/sincronização e fechamento.
   Ver decisões 15 a 20.
 
+- Marco 0, item 3: provas Linux e Android verdes e mergeadas na
+  `main` (PR #2, merge `460f5e7`) em 2026-12-29: SQLCipher 4.22.0 +
+  OpenSSL 3.5.10 estáticos do fonte; Linux 8/8 testes no penguin;
+  Android armeabi-v7a com NDK r28c rodando no Galaxy A01 de rota,
+  15 asserções, abrindo com a chave certa e rejeitando a errada.
+  Falta a prova Windows (MSVC) para fechar o item.
+- Marco 0, item 4 fechado na branch `fase-04-flutter` em
+  2026-12-29: Flutter 3.50.4 chamando o core por FFI, tela de prova
+  mostrando ABI v1 e rua normalizada pelo core no Galaxy A01 de
+  rota (armeabi-v7a, APK debug) e no Linux (Gentoo; GTK precisou
+  dos backends X e Wayland juntos para linkar o motor Flutter).
+
 ## Próximo passo
 
-Item 3 do marco 0, na branch `fase-03-sqlcipher`: provas Linux e
-Android verdes em 2026-12-29 (SQLCipher 4.22.0 + OpenSSL 3.5.10
-estáticos do fonte; Linux 8/8 testes no penguin; Android
-armeabi-v7a com NDK r28c rodando no Galaxy A01 de rota, 15
-asserções, abrindo com a chave certa e rejeitando a errada).
-Falta a prova Windows (MSVC) para fechar o item. CI remota só
-depois que o
-repositório ficar público.
+Merge da branch `fase-04-flutter` na `main` com aprovação de
+Marcelo. Depois, item 5 do marco 0: provar pareamento TLS 1.3
+mútuo na rede local, com impressão digital conferida. CI remota
+só depois que o repositório ficar público.
 
 ## Pendências de decisão
 
