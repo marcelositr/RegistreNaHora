@@ -2,7 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0D5C2E"
+    android:background="#086CD6"
     android:gravity="center"
     android:orientation="vertical"
     android:padding="12dp">
@@ -18,6 +18,6 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="RNH — Registre na Hora"
-        android:textColor="#C8E6C9"
+        android:textColor="#D7E8FA"
         android:textSize="12sp" />
 </LinearLayout>

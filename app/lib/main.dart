@@ -32,7 +32,7 @@ class _RnhAppState extends State<RnhApp> {
     // Contraste forte para sol a pino: nada de cinza clarinho.
     ThemeData tema(Brightness brilho) {
       final cores = ColorScheme.fromSeed(
-          seedColor: const Color(0xFF0D5C2E), brightness: brilho);
+          seedColor: const Color(0xFF086CD6), brightness: brilho);
       // Um tema só para o app inteiro: campo, botão, chip, diálogo e
       // lista nascem daqui. Tela nenhuma inventa tamanho próprio.
       return ThemeData(
