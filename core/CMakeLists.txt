@@ -11,6 +11,18 @@ target_include_directories(rnh_core
         $<INSTALL_INTERFACE:include>)
 
 target_compile_features(rnh_core PUBLIC cxx_std_20)
+
+# Identidade e sessão TLS só entram com o OpenSSL da matriz ligado;
+# sem a opção, o core continua sem dependência de criptografia.
+if(RNH_COM_SQLCIPHER)
+    target_sources(rnh_core PRIVATE
+        src/identidade_do_aparelho.cpp
+        src/canal_tls.cpp)
+    target_link_libraries(rnh_core PUBLIC rnh_ssl_lib rnh_crypto_lib)
+    if(ANDROID)
+        target_link_libraries(rnh_core PUBLIC log)
+    endif()
+endif()
 set_target_properties(rnh_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 if(MSVC)

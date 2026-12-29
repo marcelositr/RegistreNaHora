@@ -31,7 +31,6 @@ if(NOT ANDROID)
 endif()
 
 if(RNH_COM_SQLCIPHER)
-    include(${CMAKE_SOURCE_DIR}/cmake/sqlcipher.cmake)
     find_package(Threads REQUIRED)
 
     add_executable(rnh_sqlcipher_tests test_sqlcipher.cpp)
@@ -47,4 +46,13 @@ if(RNH_COM_SQLCIPHER)
         target_link_libraries(rnh_sqlcipher_tests PRIVATE log)
     endif()
     add_test(NAME sqlcipher_prova COMMAND rnh_sqlcipher_tests)
+
+    add_executable(rnh_tls_tests test_canal_tls.cpp)
+    target_link_libraries(rnh_tls_tests
+        PRIVATE
+            rnh::core
+            Catch2::Catch2WithMain
+            ${CMAKE_DL_LIBS}
+            Threads::Threads)
+    add_test(NAME tls_prova COMMAND rnh_tls_tests)
 endif()

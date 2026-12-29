@@ -1,5 +1,5 @@
-# Prova do item 3 do marco 0: SQLCipher compilado do fonte, com o
-# OpenSSL também compilado do fonte e ligado estaticamente.
+# Dependências de criptografia compiladas do fonte: SQLCipher e
+# OpenSSL, ligados estaticamente (itens 3 e 5 do marco 0).
 # Versões e hashes fixados conforme docs/versoes.md. Nada de pacote
 # do sistema: quem cifra tem que ser o OpenSSL 3.5.10 da matriz,
 # não o que a distribuição tiver instalado.
@@ -37,6 +37,7 @@ if(ANDROID)
         "LDFLAGS=${RNH_DEPS_PREFIX}/openssl/lib/libcrypto.a -ldl -lm -llog")
     set(RNH_SQLCIPHER_HOST --host=arm-linux-androideabi)
     set(RNH_CRYPTO_LIB ${RNH_DEPS_PREFIX}/openssl/lib/libcrypto.a)
+    set(RNH_SSL_LIB ${RNH_DEPS_PREFIX}/openssl/lib/libssl.a)
 else()
     set(RNH_NDK_BIN "")
     set(RNH_OPENSSL_CONFIGURE
@@ -48,10 +49,11 @@ else()
         "LDFLAGS=${RNH_DEPS_PREFIX}/openssl/lib64/libcrypto.a -ldl -lpthread -lm")
     set(RNH_SQLCIPHER_HOST "")
     set(RNH_CRYPTO_LIB ${RNH_DEPS_PREFIX}/openssl/lib64/libcrypto.a)
+    set(RNH_SSL_LIB ${RNH_DEPS_PREFIX}/openssl/lib64/libssl.a)
 endif()
 
-# OpenSSL estático, sem módulos e sem testes: só libcrypto interessa
-# ao SQLCipher nesta prova; libssl entra quando o TLS chegar.
+# OpenSSL estático, sem módulos e sem testes: libcrypto para o
+# SQLCipher e para a identidade, libssl para a sessão TLS.
 ExternalProject_Add(rnh_openssl
     URL ${RNH_OPENSSL_URL}
     URL_HASH SHA256=${RNH_OPENSSL_SHA256}
@@ -59,7 +61,7 @@ ExternalProject_Add(rnh_openssl
     CONFIGURE_COMMAND ${RNH_OPENSSL_CONFIGURE}
     BUILD_COMMAND ${CMAKE_COMMAND} -E env PATH=${RNH_NDK_BIN}:$ENV{PATH} make -j2 build_libs
     INSTALL_COMMAND ${CMAKE_COMMAND} -E env PATH=${RNH_NDK_BIN}:$ENV{PATH} make install_dev
-    BUILD_BYPRODUCTS ${RNH_CRYPTO_LIB}
+    BUILD_BYPRODUCTS ${RNH_CRYPTO_LIB} ${RNH_SSL_LIB}
     BUILD_IN_SOURCE 1)
 
 # Defines obrigatórios da documentação oficial do SQLCipher:
@@ -102,3 +104,9 @@ set_target_properties(rnh_crypto_lib PROPERTIES
     IMPORTED_LOCATION ${RNH_CRYPTO_LIB}
     INTERFACE_INCLUDE_DIRECTORIES ${RNH_DEPS_PREFIX}/openssl/include)
 add_dependencies(rnh_crypto_lib rnh_openssl)
+
+add_library(rnh_ssl_lib STATIC IMPORTED GLOBAL)
+set_target_properties(rnh_ssl_lib PROPERTIES
+    IMPORTED_LOCATION ${RNH_SSL_LIB}
+    INTERFACE_INCLUDE_DIRECTORIES ${RNH_DEPS_PREFIX}/openssl/include)
+add_dependencies(rnh_ssl_lib rnh_openssl)
