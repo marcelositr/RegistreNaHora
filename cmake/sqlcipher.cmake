@@ -53,6 +53,11 @@ ExternalProject_Add(rnh_sqlcipher
     INSTALL_COMMAND make install
     BUILD_IN_SOURCE 0)
 
+# O CMake exige que diretório de include de alvo importado exista já
+# na geração; quem preenche é o ExternalProject, durante o build.
+file(MAKE_DIRECTORY ${RNH_DEPS_PREFIX}/sqlcipher/include)
+file(MAKE_DIRECTORY ${RNH_DEPS_PREFIX}/openssl/include)
+
 add_library(rnh_sqlcipher_lib STATIC IMPORTED GLOBAL)
 set_target_properties(rnh_sqlcipher_lib PROPERTIES
     IMPORTED_LOCATION ${RNH_DEPS_PREFIX}/sqlcipher/lib/libsqlite3.a
