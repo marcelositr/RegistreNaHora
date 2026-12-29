@@ -38,6 +38,7 @@ if(ANDROID)
     set(RNH_SQLCIPHER_HOST --host=arm-linux-androideabi)
     set(RNH_CRYPTO_LIB ${RNH_DEPS_PREFIX}/openssl/lib/libcrypto.a)
 else()
+    set(RNH_NDK_BIN "")
     set(RNH_OPENSSL_CONFIGURE
         <SOURCE_DIR>/config
         --prefix=${RNH_DEPS_PREFIX}/openssl
@@ -56,8 +57,8 @@ ExternalProject_Add(rnh_openssl
     URL_HASH SHA256=${RNH_OPENSSL_SHA256}
     PREFIX ${RNH_DEPS_PREFIX}/openssl-build
     CONFIGURE_COMMAND ${RNH_OPENSSL_CONFIGURE}
-    BUILD_COMMAND make -j2 build_libs
-    INSTALL_COMMAND make install_dev
+    BUILD_COMMAND ${CMAKE_COMMAND} -E env PATH=${RNH_NDK_BIN}:$ENV{PATH} make -j2 build_libs
+    INSTALL_COMMAND ${CMAKE_COMMAND} -E env PATH=${RNH_NDK_BIN}:$ENV{PATH} make install_dev
     BUILD_BYPRODUCTS ${RNH_CRYPTO_LIB}
     BUILD_IN_SOURCE 1)
 
