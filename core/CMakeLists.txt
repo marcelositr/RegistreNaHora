@@ -6,6 +6,7 @@ add_library(rnh_core STATIC
     src/repositorio_em_memoria.cpp
     src/anexo.cpp
     src/compartilhar.cpp
+    src/sincronizacao.cpp
     src/politica_de_bloqueio.cpp
     src/rnh_abi.cpp)
 
