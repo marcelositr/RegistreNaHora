@@ -96,7 +96,8 @@ Opcoes lerOpcoes(const std::vector<std::string>& args, std::size_t inicio) {
     Opcoes opcoes;
     for (std::size_t i = inicio; i < args.size(); ++i) {
         if (args[i].starts_with("--") && i + 1 < args.size()) {
-            opcoes[args[i].substr(2)] = args[++i];
+            const std::string nome = args[i].substr(2);
+            opcoes[nome] = args[++i];
         } else {
             opcoes["_"] += (opcoes["_"].empty() ? "" : " ") + args[i];
         }
