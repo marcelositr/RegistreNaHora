@@ -28,9 +28,9 @@ std::string exigirPreenchido(std::string_view texto, const char* campo) {
 
 } // namespace
 
-Endereco::Endereco(std::string_view rua, std::string_view numero)
-    : rua_(exigirPreenchido(rua, "rua")),
-      numero_(exigirPreenchido(numero, "número")) {}
+Endereco::Endereco(Rua rua, Numero numero)
+    : rua_(exigirPreenchido(rua.texto, "rua")),
+      numero_(exigirPreenchido(numero.texto, "número")) {}
 
 const std::string& Endereco::rua() const noexcept { return rua_; }
 

@@ -13,9 +13,19 @@ namespace rnh {
  * A invariante é simples: rua e número não podem ser vazios depois de
  * remover espaços das bordas.
  */
+// Tipos próprios para rua e número não poderem ser trocados por engano
+// na chamada: o compilador barra a troca, não a boa vontade de quem chama.
+struct Rua {
+    std::string_view texto;
+};
+
+struct Numero {
+    std::string_view texto;
+};
+
 class Endereco {
 public:
-    Endereco(std::string_view rua, std::string_view numero);
+    Endereco(Rua rua, Numero numero);
 
     [[nodiscard]] const std::string& rua() const noexcept;
     [[nodiscard]] const std::string& numero() const noexcept;

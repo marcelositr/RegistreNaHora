@@ -5,7 +5,8 @@
 #include <stdexcept>
 
 TEST_CASE("endereço aceita número em texto livre") {
-    const rnh::Endereco endereco("Rua das Flores", "345 casa 1");
+    const rnh::Endereco endereco(
+        rnh::Rua{ "Rua das Flores" }, rnh::Numero{ "345 casa 1" });
 
     REQUIRE(endereco.rua() == "Rua das Flores");
     REQUIRE(endereco.numero() == "345 casa 1");
@@ -13,6 +14,8 @@ TEST_CASE("endereço aceita número em texto livre") {
 }
 
 TEST_CASE("endereço rejeita rua ou número vazio") {
-    REQUIRE_THROWS_AS(rnh::Endereco("  ", "10"), std::invalid_argument);
-    REQUIRE_THROWS_AS(rnh::Endereco("Rua A", ""), std::invalid_argument);
+    REQUIRE_THROWS_AS(rnh::Endereco(rnh::Rua{ "  " }, rnh::Numero{ "10" }),
+        std::invalid_argument);
+    REQUIRE_THROWS_AS(rnh::Endereco(rnh::Rua{ "Rua A" }, rnh::Numero{ "" }),
+        std::invalid_argument);
 }
