@@ -43,14 +43,14 @@ class _RnhAppState extends State<RnhApp> {
         ),
         filledButtonTheme: FilledButtonThemeData(
           style: FilledButton.styleFrom(
-            minimumSize: const Size.fromHeight(52),
+            minimumSize: const Size(88, 52),
             textStyle:
                 const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
           ),
         ),
         outlinedButtonTheme: OutlinedButtonThemeData(
           style: OutlinedButton.styleFrom(
-              minimumSize: const Size.fromHeight(48)),
+              minimumSize: const Size(88, 48)),
         ),
         chipTheme: ChipThemeData(
           shape: RoundedRectangleBorder(
