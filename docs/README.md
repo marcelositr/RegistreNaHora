@@ -16,6 +16,7 @@ foi decidido.
 | [telas.md](telas.md) | Descrição de cada tela |
 | [glossario.md](glossario.md) | Termos do produto |
 | [padroes-de-codigo.md](padroes-de-codigo.md) | Clean Code, POO e comentários |
+| [versoes.md](versoes.md) | Stack enxuta, cortes e matriz de versões fixadas |
 
 Regra de manutenção: etapa terminada atualiza `estado-atual.md` e o
 checklist; decisão nova entra em `decisoes.md`. Documento velho é pior

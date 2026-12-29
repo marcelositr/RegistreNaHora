@@ -7,8 +7,9 @@ O produto é o **core + CLI**; a GUI é um cliente opcional dele.
 - **`librnh`** — core em **C++20** (POO, Clean Code, ver
   `padroes-de-codigo.md`): regras, normalização de rua, busca,
   criptografia, cópia de segurança e carga. Sem tela, sem Android.
-  Expõe interface C fina e estável (`rnh_criar_registro`, `rnh_buscar`,
-  `rnh_gerar_carga`...); exceção nunca atravessa essa fronteira.
+  Expõe ABI C fina e estável: header compatível com C, funções
+  `extern "C"` implementadas em C++20, handle opaco e erro explícito.
+  Não há código C no projeto; exceção nunca atravessa essa fronteira.
 - **`rnh`** — CLI completa sobre o core: tudo que o app faz, no terminal
   (`novo`, `buscar`, `listar`, `mostrar`, `tipos`, `copia`, `carga`).
   O receptor do PC é a própria CLI (`rnh carga receber`).
@@ -17,8 +18,10 @@ O produto é o **core + CLI**; a GUI é um cliente opcional dele.
   O que é só de uma plataforma (widget/compartilhar/câmera no Android,
   DPAPI/Windows Hello e instalador no Windows) fica numa parte nativa
   pequena do app.
-- SQLite cifrado (SQLCipher) e fotos e arquivos como arquivos cifrados AES-256-GCM
-  na área privada; biometria opcional destranca a chave no aparelho.
+- SQLite cifrado (SQLCipher compilado do fonte no core) e fotos e
+  arquivos como arquivos cifrados AES-256-GCM na área privada;
+  OpenSSL 3.5 LTS é o único provedor criptográfico. Biometria
+  opcional destranca a chave no aparelho.
 - Sem conta, sem nuvem, sem analytics ou anúncio. Rede só local e só
   quando a pessoa aciona a sincronização (Android exige permissão de
   rede mesmo para rede local).
@@ -50,7 +53,8 @@ porte caro no fim, desde a fase 2:
 - Mesma GUI Flutter em Android, Linux e Windows; CLI `rnh` também no
   Windows, inclusive como central/receptor.
 - No Windows, a central mostra QR/código para parear, documenta o aviso
-  do firewall para rede local e sai em instalador/MSIX assinado.
+  do firewall para rede local e sai em um pacote assinado (MSIX ou
+  instalador, decidido na release).
   DPAPI/Windows Hello são o equivalente opcional de cofre/biometria.
 - Alvo inicial Windows 10/11 64 bits; confirmar as máquinas da empresa
   interessada antes da release Windows.
@@ -126,10 +130,11 @@ Três chaves diferentes, sem misturar os papéis:
    fica guardada cifrada pela chave do cofre; a pública é compartilhada
    no pareamento. Serve para provar "sou o PC/celular que você pareou"
    e assinar o que envia.
-3. **Chave de sessão** (efêmera, por sincronização): nasce de troca
-   Diffie-Hellman autenticada pelas identidades (padrão Noise), cifra
-   o tráfego da rede local e morre no fim da sessão. Gravar o tráfego
-   hoje não abre a sessão de amanhã.
+3. **Sessão TLS 1.3** (efêmera, por sincronização): autenticação
+   mútua com certificado autoassinado de cada aparelho, impressão
+   digital conferida no pareamento. O OpenSSL negocia a sessão e
+   cifra o tráfego da rede local; nada de protocolo de sessão próprio.
+   Gravar o tráfego hoje não abre a sessão de amanhã.
 
 No pareamento, o QR leva a impressão digital da chave pública do PC;
 o celular só aceita falar com quem provar ter a privada correspondente.
@@ -143,9 +148,9 @@ protocolo, sem quebrar pareamentos antigos.
 ## Segurança
 
 Chave do cofre aleatória cifra banco e fotos e arquivos. A senha passa
-por Argon2id e destranca uma cópia embrulhada dessa chave; o SQLCipher
-recebe a chave bruta já destrancada, sem derivar da senha por conta
-própria. Código de recuperação destranca outra cópia embrulhada.
+por Argon2id (implementação do OpenSSL) e destranca uma cópia
+embrulhada dessa chave; o SQLCipher recebe a chave bruta já
+destrancada, sem derivar da senha por conta própria. Código de recuperação destranca outra cópia embrulhada.
 Trocar a senha não recifra tudo. Bloqueio automático configurável
 (padrão 5 min), espera crescente após erros, conteúdo escondido nos
 apps recentes.

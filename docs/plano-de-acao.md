@@ -2,11 +2,14 @@
 
 - [x] 1. Base do repo: README, especificação, decisões, segundo cérebro,
       proposta final profissional.
-- [ ] 2. Core C++20 (`librnh`): domínio, interface C, testes e CI em
-      Linux e Windows desde o início, com formatação, análise estática
-      e sanitizers. Core portável, sem API só POSIX ou só Windows.
-- [ ] 3. Segurança no core: senha com Argon2id, código de recuperação,
-      banco e fotos e arquivos cifrados, bloqueio configurável.
+- [ ] 2. Core C++20 (`librnh`): domínio, ABI C pequena, testes e CI em
+      Linux e Windows desde o início, com formatação e análise estática
+      nas versões de `versoes.md`. Core portável, sem API só POSIX ou
+      só Windows.
+- [ ] 3. Segurança no core: provar SQLCipher do fonte com OpenSSL em
+      Android/Linux/Windows; senha com Argon2id do OpenSSL, código de
+      recuperação, banco e fotos e arquivos cifrados, bloqueio
+      configurável.
 - [ ] 4. CLI `rnh` completa: novo, buscar, listar, mostrar, tipos, cópia.
 - [ ] 5. Captura e organização no core: rua com autopreenchimento
       normalizado, número livre, tipos ordenáveis, descrição,
@@ -22,7 +25,8 @@
 - [ ] 10. Endurecimento: revisão red/blue, testes negativos, fuzzing,
       SBOM, acessibilidade, desempenho em aparelho fraco, rota real.
 - [ ] 11. Release assinada e build reprodutível com hash, incluindo
-      instalador/MSIX Windows assinado; decidir abertura do
+      um pacote Windows assinado (MSIX ou instalador, não os dois);
+      decidir abertura do
       repositório e publicação.
 
 Fora da v1: iOS, web, conta, nuvem/sincronização online, relatório

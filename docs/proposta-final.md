@@ -98,7 +98,7 @@ hostil durante a carga, arquivo de cópia vazado.
   por compartilhar/widget/notificação.
 - Testes negativos obrigatórios: senha errada, arquivo corrompido,
   carga duplicada, disco cheio, relógio errado, foto/arquivo gigante.
-- Fuzzing dos formatos de arquivo (cópia e carga) e da interface C,
+- Fuzzing dos formatos de arquivo (cópia e carga) e da ABI C,
   porque é onde entrada hostil encosta.
 - Sanitizers (ASan/UBSan) e análise estática no core em toda entrega;
   memória em C++ é responsabilidade nossa, não da linguagem.
@@ -167,7 +167,7 @@ não acidente.
 
 ## 8. Ordem de construção e aceite
 
-1. Core portável com domínio, interface C e testes/CI em Linux e Windows.
+1. Core portável com domínio, ABI C e testes/CI em Linux e Windows.
 2. Segurança: senha, recuperação, banco e fotos e arquivos cifrados.
 3. CLI completa sobre o core.
 4. Captura e organização no core; foto/print antes de vídeo/arquivo.

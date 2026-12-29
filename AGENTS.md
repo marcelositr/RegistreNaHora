@@ -12,6 +12,8 @@ leia nesta ordem:
 6. `docs/padroes-de-codigo.md` — Clean Code, POO e comentários. Contrato.
 7. `docs/proposta-final.md` — proposta profissional: segurança red/blue,
    engenharia, reprodutibilidade e acabamento.
+8. `docs/versoes.md` — stack enxuta e versões fixadas; não adicione
+   tecnologia fora da matriz sem ok de Marcelo.
 
 ## Foco (não perder)
 
@@ -26,6 +28,8 @@ leia nesta ordem:
 - Segurança real: senha + criptografia + código de recuperação.
 - Windows é alvo final desde o desenho: core portável e CI compilando/
   testando em Linux e Windows desde a fase 2; nada de API só POSIX no core.
+- Stack enxuta: C++20, Dart/Flutter só na GUI, SQLCipher, OpenSSL e
+  CMake/Ninja. ABI C não é código C. Ver `docs/versoes.md`.
 
 ## Como trabalhar
 

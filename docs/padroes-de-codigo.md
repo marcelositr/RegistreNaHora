@@ -36,7 +36,8 @@ Este documento é o contrato; código que viola isto não entra.
 ## Organização
 
 - `core/` — `librnh` em C++20: domínio, dados, segurança, carga.
-  Interface C fina e estável; exceção nunca atravessa a fronteira.
+  ABI C fina e estável, implementada em C++20; exceção nunca
+  atravessa a fronteira.
   Subconjunto disciplinado: sem ponteiro cru dono de memória, sem
   template esperto à toa, RAII para todo recurso.
 - `cli/` — `rnh`, cliente completo do core no terminal.
@@ -50,8 +51,9 @@ o próprio peso num app deste tamanho.
 
 Código bem comentado **não** é comentário em toda linha. É:
 
-- **Doxygen** em classe/função pública do core (KDoc/DartDoc na GUI) e em toda fronteira: o que faz,
-  contrato, o que pode falhar.
+- Comentário de contrato em classe/função pública do core e em toda
+  fronteira: o que faz, contrato, o que pode falhar. Na GUI, DartDoc
+  quando ajudar. Sem Doxygen/KDoc: nenhuma ferramenta a mais.
 - Comentário explica **porquê**: decisão, armadilha, regra do produto,
   motivo de segurança. Ex.: por que nome/telefone ficam fora do compartilhar.
 - Comentário **não** narra o óbvio (`// soma um ao contador`), não repete
