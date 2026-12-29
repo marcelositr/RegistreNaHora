@@ -58,6 +58,32 @@ Ocorrência: id próprio (UUID), rua, número, bairro opcional, categoria
 única, descrição, nome/telefone opcionais, data/hora de criação imutável,
 data de edição, GPS opcional, status opcional, anexos, lixeira (30 dias).
 
+## Chaves: quem tem o quê
+
+Três chaves diferentes, sem misturar os papéis:
+
+1. **Chave do cofre** (simétrica, aleatória): cifra banco e anexos
+   daquele aparelho. Nunca viaja em claro e nunca é compartilhada.
+   Senha (Argon2id) e código de recuperação apenas destrancam uma
+   cópia embrulhada dela; biometria idem, via cofre do sistema.
+2. **Identidade do aparelho** (par de chaves assimétrico): a privada
+   fica guardada cifrada pela chave do cofre; a pública é compartilhada
+   no pareamento. Serve para provar "sou o PC/celular que você pareou"
+   e assinar o que envia.
+3. **Chave de sessão** (efêmera, por sincronização): nasce de troca
+   Diffie-Hellman autenticada pelas identidades (padrão Noise), cifra
+   o tráfego da rede local e morre no fim da sessão. Gravar o tráfego
+   hoje não abre a sessão de amanhã.
+
+No pareamento, o QR leva a impressão digital da chave pública do PC;
+o celular só aceita falar com quem provar ter a privada correspondente.
+Cada aparelho mantém seu próprio cofre: registro que sincroniza é
+decifrado na sessão e recifrado com a chave do cofre de destino.
+Revogar um aparelho apaga a pública dele da lista de confiança; o que
+ele já recebeu continua lá, e isso é dito à pessoa sem letra miúda.
+Troca de chave híbrida com ML-KEM entra como evolução versionada do
+protocolo, sem quebrar pareamentos antigos.
+
 ## Segurança
 
 Chave-mestra aleatória cifra banco e anexos. Senha e código de recuperação
