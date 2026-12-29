@@ -66,7 +66,7 @@ TEST_CASE("busca normalizada acha por rua, tipo e descrição em lotes") {
     REQUIRE(porDescricao.totalLocalizado == 1);
 
     const auto lote =
-        repositorio.buscar(FiltroDeBusca{ .limite = 2, .deslocamento = 2 });
+        repositorio.buscar(FiltroDeBusca{ .deslocamento = 2, .limite = 2 });
     REQUIRE(lote.totalLocalizado == 3);
     REQUIRE(lote.registros.size() == 1);
 }
