@@ -4,6 +4,8 @@ add_library(rnh_core STATIC
     src/registro.cpp
     src/catalogo_de_tipos.cpp
     src/repositorio_em_memoria.cpp
+    src/anexo.cpp
+    src/compartilhar.cpp
     src/rnh_abi.cpp)
 
 add_library(rnh::core ALIAS rnh_core)

@@ -107,3 +107,52 @@ TEST_CASE("histórico do mesmo endereço e lixeira de 30 dias") {
     REQUIRE(repositorio.expurgarLixeira(300 + 31 * kDia) == 1);
     REQUIRE_FALSE(repositorio.porId(segundo.id()).has_value());
 }
+
+#include "rnh/anexo.hpp"
+#include "rnh/compartilhar.hpp"
+
+TEST_CASE("anexo respeita limites e soma espaço usado") {
+    AnexosEmMemoria anexos;
+    anexos.salvar(Anexo::criar(Anexo::Novo{ .registroId = "r1",
+        .nomeDoArquivo = "talao.jpg",
+        .tipoMime = "image/jpeg",
+        .tamanhoEmBytes = 1000,
+        .criadoEm = 100 }));
+    REQUIRE(anexos.doRegistro("r1").front().ehFoto());
+    REQUIRE(anexos.espacoUsadoEmBytes() == 1000);
+    REQUIRE_THROWS(Anexo::criar(Anexo::Novo{ .registroId = "r1",
+        .nomeDoArquivo = "video.mp4",
+        .tipoMime = "video/mp4",
+        .tamanhoEmBytes = 1000,
+        .criadoEm = 100,
+        .duracaoEmSegundos = 61 }));
+}
+
+TEST_CASE("texto de compartilhar esconde nome e telefone por padrão") {
+    auto registro = Registro::criar(Registro::Novo{
+        .endereco = Endereco(Rua{ "Rua das Flores" }, Numero{ "345 casa 1" }),
+        .tipo = "Sem acesso",
+        .descricao = "portão fechado",
+        .autor = "Marcelo",
+        .aparelhoDeOrigem = "celular-1",
+        .criadoEm = 100,
+        .nome = "Fulano",
+        .telefone = "11999990000",
+        .coordenada = Coordenada{ -23.5, -46.6 },
+    });
+    const std::string texto =
+        textoParaCompartilhar(registro, "29/12/2026 08:00", false);
+    REQUIRE(texto.find("Rua das Flores, 345 casa 1") != std::string::npos);
+    REQUIRE(texto.find("Fulano") == std::string::npos);
+    REQUIRE(texto.find("maps.google.com") != std::string::npos);
+    REQUIRE(textoParaCompartilhar(registro, "29/12/2026 08:00", true)
+                .find("Fulano") != std::string::npos);
+}
+
+TEST_CASE("tipos iniciais por área são enxutos e editáveis") {
+    auto catalogo = CatalogoDeTipos::comTiposIniciais(AreaDeTrabalho::Leitura);
+    REQUIRE(catalogo.contem("Sem acesso"));
+    REQUIRE(catalogo.listar().size() == 6);
+    catalogo.adicionar("Leitura impedida");
+    REQUIRE(catalogo.listar().size() == 7);
+}

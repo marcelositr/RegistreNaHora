@@ -19,8 +19,14 @@ struct Tipo {
  * o sistema adivinhou. Nome repetido com outra caixa ou acento é o
  * mesmo tipo.
  */
+enum class AreaDeTrabalho { Leitura, Entrega, Tecnico, Fiscal, Outro };
+
 class CatalogoDeTipos {
 public:
+    // Tipos iniciais enxutos da área escolhida no primeiro uso.
+    // Tudo editável depois; a área não prende ninguém.
+    static CatalogoDeTipos comTiposIniciais(AreaDeTrabalho area);
+
     // Adiciona no fim da ordem. Se já existe (normalizado), devolve o
     // existente sem duplicar.
     Tipo adicionar(std::string_view nome);

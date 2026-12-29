@@ -14,6 +14,35 @@ bool mesmoNome(std::string_view a, std::string_view b) {
 
 } // namespace
 
+CatalogoDeTipos CatalogoDeTipos::comTiposIniciais(AreaDeTrabalho area) {
+    CatalogoDeTipos catalogo;
+    const std::vector<std::string> iniciais = [&] {
+        switch (area) {
+        case AreaDeTrabalho::Leitura:
+            return std::vector<std::string>{ "Sem acesso", "Imóvel fechado",
+                "Medidor danificado", "Autorização", "Cachorro solto",
+                "Outro" };
+        case AreaDeTrabalho::Entrega:
+            return std::vector<std::string>{ "Entregue", "Ausente",
+                "Endereço não encontrado", "Recusado", "Portaria", "Outro" };
+        case AreaDeTrabalho::Tecnico:
+            return std::vector<std::string>{ "Instalação", "Manutenção",
+                "Sem acesso", "Peça faltando", "Concluído", "Outro" };
+        case AreaDeTrabalho::Fiscal:
+            return std::vector<std::string>{ "Irregularidade", "Notificado",
+                "Regular", "Sem acesso", "Reincidência", "Outro" };
+        case AreaDeTrabalho::Outro:
+            return std::vector<std::string>{ "Registro", "Problema",
+                "Resolvido", "Outro" };
+        }
+        return std::vector<std::string>{};
+    }();
+    for (const std::string& nome : iniciais) {
+        catalogo.adicionar(nome);
+    }
+    return catalogo;
+}
+
 Tipo CatalogoDeTipos::adicionar(std::string_view nome) {
     if (NormalizadorDeRua::normalizar(nome).empty()) {
         throw std::invalid_argument("tipo não pode ser vazio");
