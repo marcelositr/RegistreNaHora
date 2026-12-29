@@ -546,6 +546,17 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
               },
             ),
             ListTile(
+              leading: const Icon(Icons.delete_outline),
+              title: const Text('Lixeira'),
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                        builder: (_) => TelaDaLixeira(core: widget.core)));
+              },
+            ),
+            ListTile(
               leading: const Icon(Icons.settings),
               title: const Text('Configurações'),
               onTap: () {
@@ -979,6 +990,16 @@ class _TelaDeRegistrosState extends State<TelaDeRegistros> {
         actions: [
           TextButton(
             onPressed: () {
+              widget.core.excluir(id);
+              Navigator.pop(context);
+              setState(() => _resultados = null);
+              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                  content: Text('Foi pra lixeira (30 dias).')));
+            },
+            child: const Text('Excluir'),
+          ),
+          TextButton(
+            onPressed: () {
               Clipboard.setData(ClipboardData(text: texto));
               Navigator.pop(context);
             },
@@ -1280,5 +1301,44 @@ class _TelaDeTiposState extends State<TelaDeTipos> {
       widget.core.tipoRenomear(atual, novo.trim());
       setState(() {});
     }
+  }
+}
+
+
+class TelaDaLixeira extends StatefulWidget {
+  const TelaDaLixeira({super.key, required this.core});
+
+  final Core core;
+
+  @override
+  State<TelaDaLixeira> createState() => _TelaDaLixeiraState();
+}
+
+class _TelaDaLixeiraState extends State<TelaDaLixeira> {
+  @override
+  Widget build(BuildContext context) {
+    final itens = widget.core.lixeira();
+    return Scaffold(
+      appBar: AppBar(title: const Text('Lixeira')),
+      body: itens.isEmpty
+          ? const Center(child: Text('Lixeira vazia.'))
+          : ListView(
+              children: [
+                for (final item in itens)
+                  ListTile(
+                    title: Text(item[1]),
+                    subtitle: Text(item[2]),
+                    trailing: IconButton(
+                      icon: const Icon(Icons.restore_from_trash),
+                      tooltip: 'Restaurar',
+                      onPressed: () {
+                        widget.core.restaurar(item[0]);
+                        setState(() {});
+                      },
+                    ),
+                  ),
+              ],
+            ),
+    );
   }
 }

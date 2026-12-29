@@ -383,6 +383,45 @@ int rnh_trocar_senha(
     }
 }
 
+int rnh_excluir(void* app, const char* id) {
+    auto* sessao = static_cast<App*>(app);
+    auto registro = sessao->repositorio.porId(id);
+    if (!registro) {
+        return 1;
+    }
+    registro->moverParaLixeira(static_cast<std::int64_t>(std::time(nullptr)));
+    sessao->repositorio.salvar(*registro);
+    return 0;
+}
+
+int rnh_restaurar(void* app, const char* id) {
+    auto* sessao = static_cast<App*>(app);
+    auto registro = sessao->repositorio.porId(id);
+    if (!registro) {
+        return 1;
+    }
+    registro->restaurarDaLixeira();
+    sessao->repositorio.salvar(*registro);
+    return 0;
+}
+
+char* rnh_lixeira(void* app) {
+    auto* sessao = static_cast<App*>(app);
+    sessao->repositorio.expurgarLixeira(
+        static_cast<std::int64_t>(std::time(nullptr)));
+    const auto pagina = sessao->repositorio.buscar(
+        FiltroDeBusca{ .incluirLixeira = true, .limite = 1000 });
+    std::string texto;
+    for (const Registro& registro : pagina.registros) {
+        if (!registro.naLixeira()) {
+            continue;
+        }
+        texto += registro.id() + "\t" + registro.endereco().rua() + ", " +
+                 registro.endereco().numero() + "\t" + registro.tipo() + "\n";
+    }
+    return duplicar(texto);
+}
+
 int rnh_copia_criar(void* app, const char* caminho) {
     try {
         auto* sessao = static_cast<App*>(app);
