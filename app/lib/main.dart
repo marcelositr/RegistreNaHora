@@ -797,8 +797,8 @@ class _TelaDeCapturaState extends State<TelaDeCaptura> {
                 icon: const Icon(Icons.attach_file),
                 label: const Text('Arquivo'),
                 onPressed: () async {
-                  final resultado = await FilePicker.platform.pickFiles();
-                  final caminho = resultado?.files.single.path;
+                  final arquivo = await FilePicker.pickFile();
+                  final caminho = arquivo?.path;
                   if (caminho != null) {
                     setState(() => _fotos.add(caminho));
                   }

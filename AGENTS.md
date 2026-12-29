@@ -47,3 +47,9 @@ leia nesta ordem:
   `docs/decisoes.md` com data e motivo.
 - Se algo aqui contradisser uma conversa nova com Marcelo, a conversa
   nova vence — e você atualiza estes documentos para refletir isso.
+
+## Regras aprendidas na marra (2026-12-29)
+
+- Toda edição por replace confere que pegou (assert/contagem) antes do push: replace que não casa já quebrou GPS e lixeira em silêncio.
+- Plugin/API nova: conferir a documentação oficial da versão que o pub resolveu antes de escrever a chamada (file_picker v12+ mudou a API).
+- Antes de empurrar GUI que chama função nova do core, conferir símbolo a símbolo: o que o Dart chama existe no C++.
