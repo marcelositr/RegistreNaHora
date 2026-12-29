@@ -40,12 +40,19 @@ Atualizado em 2026-12-29.
   rota (armeabi-v7a, APK debug) e no Linux (Gentoo; GTK precisou
   dos backends X e Wayland juntos para linkar o motor Flutter).
 
+- Marco 0, item 4 mergeado na `main` pelo PR #3 (`9eeb217`) e
+  item 5 fechado na branch `fase-05-tls` em 2026-12-29: identidade
+  do aparelho (Ed25519, certificado autoassinado, impressão digital
+  SHA-256) e canal TLS 1.3 mútuo no core, sem socket, com impostor
+  de outra impressão digital rejeitado; 9/9 testes no Gentoo.
+
 ## Próximo passo
 
-Merge da branch `fase-04-flutter` na `main` com aprovação de
-Marcelo. Depois, item 5 do marco 0: provar pareamento TLS 1.3
-mútuo na rede local, com impressão digital conferida. CI remota
-só depois que o repositório ficar público.
+Merge da branch `fase-05-tls` na `main` com aprovação de Marcelo,
+fechando o marco 0 (resta só a prova Windows do item 3, quando
+houver máquina com Visual Studio). Depois, marco 1: produto
+pessoal utilizável. CI remota só depois que o repositório ficar
+público.
 
 ## Pendências de decisão
 

@@ -12,7 +12,11 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 option(RNH_BUILD_TESTS "Build RNH tests" ON)
 option(RNH_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" ON)
-option(RNH_COM_SQLCIPHER "Compila SQLCipher e OpenSSL do fonte (prova do marco 0)" OFF)
+option(RNH_COM_SQLCIPHER "Compila SQLCipher e OpenSSL do fonte e liga a criptografia no core" OFF)
+
+if(RNH_COM_SQLCIPHER)
+    include(${CMAKE_SOURCE_DIR}/cmake/sqlcipher.cmake)
+endif()
 
 add_subdirectory(core)
 
