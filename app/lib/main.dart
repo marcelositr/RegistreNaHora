@@ -1,59 +1,647 @@
-// Prova do item 4 do marco 0: Flutter chamando o core C++20 por FFI
-// através da ABI C (core/include/rnh/rnh.h). Tela mínima de propósito:
-// mostra a versão da ABI e normaliza uma rua usando o core, sem
-// nenhuma regra de negócio no Dart.
-import 'dart:ffi';
+// RNH — Registre na Hora. A tela é cliente do core: nenhuma regra
+// de negócio mora aqui.
+import 'dart:io';
 
-import 'package:ffi/ffi.dart';
+// hide Size: o Size da tela colide com o Size do dart:ffi.
 import 'package:flutter/material.dart' hide Size;
+import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 
-typedef _AbiVersionNative = Uint32 Function();
-typedef _NormalizarNative = Int32 Function(
-    Pointer<Utf8>, Pointer<Utf8>, Size, Pointer<Size>);
+import 'core.dart';
 
-class CoreRnh {
-  CoreRnh() : _lib = DynamicLibrary.open('librnh.so');
+void main() => runApp(const RnhApp());
 
-  final DynamicLibrary _lib;
+class RnhApp extends StatefulWidget {
+  const RnhApp({super.key});
 
-  int get versaoDaAbi =>
-      _lib.lookupFunction<_AbiVersionNative, int Function()>(
-          'rnh_abi_version')();
+  @override
+  State<RnhApp> createState() => _RnhAppState();
+}
 
-  String normalizarRua(String rua) {
-    final normalizar = _lib.lookupFunction<_NormalizarNative,
-        int Function(Pointer<Utf8>, Pointer<Utf8>, int, Pointer<Size>)>(
-        'rnh_normalizar_rua');
-    final entrada = rua.toNativeUtf8();
-    final saida = calloc<Uint8>(256).cast<Utf8>();
-    final necessario = calloc<Size>();
-    try {
-      final status = normalizar(entrada, saida, 256, necessario);
-      if (status != 0) {
-        return 'erro $status';
+class _RnhAppState extends State<RnhApp> {
+  ThemeMode _tema = ThemeMode.system;
+
+  @override
+  Widget build(BuildContext context) {
+    // Contraste forte para sol a pino: nada de cinza clarinho.
+    ThemeData tema(Brightness brilho) => ThemeData(
+          useMaterial3: true,
+          colorScheme: ColorScheme.fromSeed(
+              seedColor: const Color(0xFF0D5C2E), brightness: brilho),
+        );
+    return MaterialApp(
+      title: 'RNH',
+      theme: tema(Brightness.light),
+      darkTheme: tema(Brightness.dark),
+      themeMode: _tema,
+      home: PortaDeEntrada(
+        aoTrocarTema: (tema) => setState(() => _tema = tema),
+        temaAtual: _tema,
+      ),
+    );
+  }
+}
+
+class PortaDeEntrada extends StatefulWidget {
+  const PortaDeEntrada(
+      {super.key, required this.aoTrocarTema, required this.temaAtual});
+
+  final void Function(ThemeMode) aoTrocarTema;
+  final ThemeMode temaAtual;
+
+  @override
+  State<PortaDeEntrada> createState() => _PortaDeEntradaState();
+}
+
+class _PortaDeEntradaState extends State<PortaDeEntrada> {
+  final _core = Core();
+  String? _pasta;
+  bool _temCofre = false;
+  bool _carregando = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _preparar();
+  }
+
+  Future<void> _preparar() async {
+    final documentos = await getApplicationDocumentsDirectory();
+    _pasta = '${documentos.path}/rnh';
+    await Directory(_pasta!).create(recursive: true);
+    setState(() {
+      _temCofre = _core.existeCofre(_pasta!);
+      _carregando = false;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_carregando) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    if (_core.aberto) {
+      return TelaPrincipal(
+          core: _core,
+          pasta: _pasta!,
+          aoTrocarTema: widget.aoTrocarTema,
+          temaAtual: widget.temaAtual);
+    }
+    if (_temCofre) {
+      return TelaDeBloqueio(
+        aoDestrancar: (senha) {
+          if (_core.abrir(_pasta!, senha)) {
+            setState(() {});
+            return true;
+          }
+          return false;
+        },
+      );
+    }
+    return TelaDePrimeiroUso(
+      aoCriar: (nome, area, senha) async {
+        final codigo = _core.iniciar(_pasta!, nome, area, senha);
+        if (codigo == null) return null;
+        _core.abrir(_pasta!, senha);
+        return codigo;
+      },
+      aoTerminar: () => setState(() => _temCofre = true),
+    );
+  }
+}
+
+class TelaDePrimeiroUso extends StatefulWidget {
+  const TelaDePrimeiroUso(
+      {super.key, required this.aoCriar, required this.aoTerminar});
+
+  final Future<String?> Function(String, String, String) aoCriar;
+  final VoidCallback aoTerminar;
+
+  @override
+  State<TelaDePrimeiroUso> createState() => _TelaDePrimeiroUsoState();
+}
+
+class _TelaDePrimeiroUsoState extends State<TelaDePrimeiroUso> {
+  final _nome = TextEditingController();
+  final _senha = TextEditingController();
+  String _area = 'leitura';
+  String? _codigo;
+
+  @override
+  Widget build(BuildContext context) {
+    if (_codigo != null) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Guarde este código')),
+        body: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text('Se esquecer a senha, só este código abre seus '
+                  'registros. Anote num papel e guarde longe do celular.'),
+              const SizedBox(height: 24),
+              SelectableText(_codigo!,
+                  style: Theme.of(context).textTheme.headlineSmall,
+                  textAlign: TextAlign.center),
+              const Spacer(),
+              FilledButton(
+                  onPressed: widget.aoTerminar,
+                  child: const Text('Guardei, começar')),
+            ],
+          ),
+        ),
+      );
+    }
+    return Scaffold(
+      appBar: AppBar(title: const Text('RNH — Registre na Hora')),
+      body: ListView(
+        padding: const EdgeInsets.all(24),
+        children: [
+          const Text('Viu, registrou, provou. Sem conta, sem nuvem: '
+              'seus registros ficam só neste aparelho, cifrados.'),
+          const SizedBox(height: 24),
+          TextField(
+              controller: _nome,
+              decoration: const InputDecoration(labelText: 'Seu nome')),
+          const SizedBox(height: 16),
+          const Text('Sua área de trabalho'),
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final (valor, rotulo) in [
+                ('leitura', 'Leitura'),
+                ('entrega', 'Entrega'),
+                ('tecnico', 'Técnico'),
+                ('fiscal', 'Fiscal'),
+                ('outro', 'Outro'),
+              ])
+                ChoiceChip(
+                  label: Text(rotulo),
+                  selected: _area == valor,
+                  onSelected: (_) => setState(() => _area = valor),
+                ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          TextField(
+            controller: _senha,
+            obscureText: true,
+            decoration: const InputDecoration(
+                labelText: 'Senha do app',
+                helperText: 'É ela que cifra tudo.'),
+          ),
+          const SizedBox(height: 24),
+          FilledButton(
+            onPressed: () async {
+              if (_nome.text.trim().isEmpty || _senha.text.length < 4) {
+                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                    content: Text('Nome e senha de pelo menos 4 letras.')));
+                return;
+              }
+              final codigo =
+                  await widget.aoCriar(_nome.text.trim(), _area, _senha.text);
+              if (codigo == null) {
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                      content: Text('Não deu para criar o cofre.')));
+                }
+                return;
+              }
+              setState(() => _codigo = codigo);
+            },
+            child: const Text('Criar meu cofre'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class TelaDeBloqueio extends StatefulWidget {
+  const TelaDeBloqueio({super.key, required this.aoDestrancar});
+
+  final bool Function(String) aoDestrancar;
+
+  @override
+  State<TelaDeBloqueio> createState() => _TelaDeBloqueioState();
+}
+
+class _TelaDeBloqueioState extends State<TelaDeBloqueio> {
+  final _senha = TextEditingController();
+  bool _errada = false;
+
+  void _tentar() => setState(() => _errada = !widget.aoDestrancar(_senha.text));
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('RNH',
+                style: Theme.of(context).textTheme.displayMedium,
+                textAlign: TextAlign.center),
+            const Text('Registre na Hora', textAlign: TextAlign.center),
+            const SizedBox(height: 32),
+            TextField(
+              controller: _senha,
+              obscureText: true,
+              autofocus: true,
+              onSubmitted: (_) => _tentar(),
+              decoration: InputDecoration(
+                labelText: 'Senha',
+                errorText: _errada ? 'Senha errada' : null,
+              ),
+            ),
+            const SizedBox(height: 16),
+            FilledButton(onPressed: _tentar, child: const Text('Abrir')),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class TelaPrincipal extends StatefulWidget {
+  const TelaPrincipal(
+      {super.key,
+      required this.core,
+      required this.pasta,
+      required this.aoTrocarTema,
+      required this.temaAtual});
+
+  final Core core;
+  final String pasta;
+  final void Function(ThemeMode) aoTrocarTema;
+  final ThemeMode temaAtual;
+
+  @override
+  State<TelaPrincipal> createState() => _TelaPrincipalState();
+}
+
+class _TelaPrincipalState extends State<TelaPrincipal> {
+  int _aba = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar:
+          AppBar(title: Text(_aba == 0 ? 'Novo registro' : 'Meus registros')),
+      drawer: Drawer(
+        child: ListView(
+          children: [
+            const DrawerHeader(child: Text('RNH\nRegistre na Hora')),
+            ListTile(
+              leading: const Icon(Icons.add),
+              title: const Text('Novo registro'),
+              onTap: () {
+                setState(() => _aba = 0);
+                Navigator.pop(context);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.list),
+              title: const Text('Meus registros'),
+              onTap: () {
+                setState(() => _aba = 1);
+                Navigator.pop(context);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.label),
+              title: const Text('Tipos'),
+              onTap: () {
+                Navigator.pop(context);
+                _mostrarTexto(
+                    context, 'Tipos', widget.core.tipos().join('\n'));
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.backup),
+              title: const Text('Cópia de segurança'),
+              onTap: () {
+                Navigator.pop(context);
+                _copia(context);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.brightness_6),
+              title: const Text('Tema'),
+              subtitle: Text(switch (widget.temaAtual) {
+                ThemeMode.system => 'Automático',
+                ThemeMode.light => 'Claro (sol)',
+                ThemeMode.dark => 'Escuro',
+              }),
+              onTap: () => widget.aoTrocarTema(switch (widget.temaAtual) {
+                ThemeMode.system => ThemeMode.light,
+                ThemeMode.light => ThemeMode.dark,
+                ThemeMode.dark => ThemeMode.system,
+              }),
+            ),
+            ListTile(
+              leading: const Icon(Icons.school),
+              title: const Text('Tutorial'),
+              onTap: () {
+                Navigator.pop(context);
+                _mostrarTexto(
+                    context,
+                    'Tutorial',
+                    '1. Rua, número e tipo: salvou.\n'
+                        '2. Foto do talão ou do portão entra no registro.\n'
+                        '3. Para achar depois, busque pela rua.\n'
+                        '4. Compartilhar manda o texto pronto pro WhatsApp.\n'
+                        '5. Faça cópia de segurança de vez em quando.');
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.info),
+              title: const Text('Sobre'),
+              onTap: () {
+                Navigator.pop(context);
+                _mostrarTexto(
+                    context,
+                    'Sobre',
+                    'RNH — Registre na Hora\nViu, registrou, provou.\n\n'
+                        'Sem conta e sem nuvem. Seus registros ficam cifrados '
+                        'neste aparelho e só saem quando você compartilha ou '
+                        'faz cópia de segurança.\n\n'
+                        'Licença AGPL-3.0\n'
+                        'github.com/marcelositr/RegistreNaHora');
+              },
+            ),
+          ],
+        ),
+      ),
+      body: _aba == 0
+          ? TelaDeCaptura(core: widget.core)
+          : TelaDeRegistros(core: widget.core),
+    );
+  }
+
+  void _mostrarTexto(BuildContext context, String titulo, String texto) {
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(titulo),
+        content: SingleChildScrollView(child: SelectableText(texto)),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Fechar')),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _copia(BuildContext context) async {
+    final caminho = '${widget.pasta}/copia.rnh';
+    final escolha = await showDialog<String>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: const Text('Cópia de segurança'),
+        children: [
+          SimpleDialogOption(
+              onPressed: () => Navigator.pop(context, 'criar'),
+              child: const Text('Criar cópia e compartilhar')),
+          SimpleDialogOption(
+              onPressed: () => Navigator.pop(context, 'restaurar'),
+              child: const Text('Restaurar de copia.rnh na pasta do app')),
+        ],
+      ),
+    );
+    if (!context.mounted || escolha == null) return;
+    if (escolha == 'criar') {
+      if (widget.core.copiaCriar(caminho)) {
+        await SharePlus.instance.share(ShareParams(
+            files: [XFile(caminho)], text: 'Cópia de segurança do RNH'));
       }
-      return saida.toDartString();
-    } finally {
-      calloc.free(entrada);
-      calloc.free(saida);
-      calloc.free(necessario);
+    } else {
+      final ok = widget.core.copiaRestaurar(caminho);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(ok
+                ? 'Cópia restaurada, sem duplicar.'
+                : 'Não abriu a cópia. Confira o arquivo.')));
+      }
     }
   }
 }
 
-void main() {
-  final core = CoreRnh();
-  runApp(MaterialApp(
-    home: Scaffold(
-      appBar: AppBar(title: const Text('RNH — prova FFI')),
-      body: Center(
-        child: Text(
-          'ABI v${core.versaoDaAbi}\n'
-          'R. DAS FLÔRES -> ${core.normalizarRua('R. DAS FLÔRES')}',
-          textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 20),
+class TelaDeCaptura extends StatefulWidget {
+  const TelaDeCaptura({super.key, required this.core});
+
+  final Core core;
+
+  @override
+  State<TelaDeCaptura> createState() => _TelaDeCapturaState();
+}
+
+class _TelaDeCapturaState extends State<TelaDeCaptura> {
+  final _rua = TextEditingController();
+  final _numero = TextEditingController();
+  final _descricao = TextEditingController();
+  final _bairro = TextEditingController();
+  final _nome = TextEditingController();
+  final _telefone = TextEditingController();
+  String? _tipo;
+  String _foto = '';
+  List<String> _sugestoes = [];
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        TextField(
+          controller: _rua,
+          decoration: const InputDecoration(labelText: 'Rua'),
+          onChanged: (texto) =>
+              setState(() => _sugestoes = widget.core.sugerirRuas(texto)),
         ),
+        for (final sugestao in _sugestoes)
+          ListTile(
+            dense: true,
+            leading: const Icon(Icons.history),
+            title: Text(sugestao),
+            onTap: () => setState(() {
+              _rua.text = sugestao;
+              _sugestoes = [];
+            }),
+          ),
+        const SizedBox(height: 12),
+        TextField(
+            controller: _numero,
+            decoration:
+                const InputDecoration(labelText: 'Número (ex.: 345 casa 1)')),
+        const SizedBox(height: 16),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final tipo in widget.core.tipos())
+              ChoiceChip(
+                label: Text(tipo),
+                selected: _tipo == tipo,
+                onSelected: (_) => setState(() => _tipo = tipo),
+              ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        TextField(
+            controller: _descricao,
+            maxLines: 3,
+            decoration: const InputDecoration(labelText: 'Descrição')),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                icon: const Icon(Icons.photo_camera),
+                label: Text(_foto.isEmpty ? 'Foto' : 'Foto pronta ✓'),
+                onPressed: () async {
+                  final imagem =
+                      await ImagePicker().pickImage(source: ImageSource.camera);
+                  if (imagem != null) setState(() => _foto = imagem.path);
+                },
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: OutlinedButton.icon(
+                icon: const Icon(Icons.photo_library),
+                label: const Text('Galeria/Print'),
+                onPressed: () async {
+                  final imagem = await ImagePicker()
+                      .pickImage(source: ImageSource.gallery);
+                  if (imagem != null) setState(() => _foto = imagem.path);
+                },
+              ),
+            ),
+          ],
+        ),
+        ExpansionTile(
+          title: const Text('Mais detalhes'),
+          children: [
+            TextField(
+                controller: _bairro,
+                decoration: const InputDecoration(labelText: 'Bairro')),
+            TextField(
+                controller: _nome,
+                decoration: const InputDecoration(labelText: 'Nome da pessoa')),
+            TextField(
+                controller: _telefone,
+                keyboardType: TextInputType.phone,
+                decoration: const InputDecoration(labelText: 'Telefone')),
+          ],
+        ),
+        const SizedBox(height: 16),
+        FilledButton(
+          onPressed: _salvar,
+          child: const Padding(
+            padding: EdgeInsets.all(12),
+            child: Text('Salvar registro', style: TextStyle(fontSize: 18)),
+          ),
+        ),
+      ],
+    );
+  }
+
+  void _salvar() {
+    if (_rua.text.trim().isEmpty ||
+        _numero.text.trim().isEmpty ||
+        _tipo == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Rua, número e tipo são o mínimo.')));
+      return;
+    }
+    final ok = widget.core.novo(_rua.text.trim(), _numero.text.trim(), _tipo!,
+        _descricao.text, _bairro.text, _nome.text, _telefone.text, _foto);
+    ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(ok ? 'Registrado ✓' : 'Não salvou.')));
+    if (ok) {
+      setState(() {
+        _numero.clear();
+        _descricao.clear();
+        _foto = '';
+        _sugestoes = [];
+      });
+    }
+  }
+}
+
+class TelaDeRegistros extends StatefulWidget {
+  const TelaDeRegistros({super.key, required this.core});
+
+  final Core core;
+
+  @override
+  State<TelaDeRegistros> createState() => _TelaDeRegistrosState();
+}
+
+class _TelaDeRegistrosState extends State<TelaDeRegistros> {
+  String _busca = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final registros = widget.core.buscar(_busca);
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: SearchBar(
+            hintText: 'Buscar rua, número, tipo...',
+            onChanged: (texto) => setState(() => _busca = texto),
+          ),
+        ),
+        Expanded(
+          child: registros.isEmpty
+              ? const Center(child: Text('Nada por aqui ainda.'))
+              : ListView.builder(
+                  itemCount: registros.length,
+                  itemBuilder: (context, indice) {
+                    final r = registros[indice];
+                    return ListTile(
+                      title: Text('${r[2]}, ${r[3]}'),
+                      subtitle: Text('${r[1]} · ${r[4]}\n${r[5]}'),
+                      isThreeLine: true,
+                      onTap: () => _detalhe(context, r[0]),
+                    );
+                  },
+                ),
+        ),
+      ],
+    );
+  }
+
+  void _detalhe(BuildContext context, String id) {
+    final texto = widget.core.mostrar(id);
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Registro'),
+        content: SingleChildScrollView(child: SelectableText(texto)),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Clipboard.setData(ClipboardData(text: texto));
+              Navigator.pop(context);
+            },
+            child: const Text('Copiar'),
+          ),
+          FilledButton(
+            onPressed: () async {
+              Navigator.pop(context);
+              await SharePlus.instance.share(ShareParams(text: texto));
+            },
+            child: const Text('Compartilhar'),
+          ),
+        ],
       ),
-    ),
-  ));
+    );
+  }
 }

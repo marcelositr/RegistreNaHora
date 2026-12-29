@@ -1,0 +1,138 @@
+// Ponte FFI com o core (librnh.so). Nenhuma regra de negócio aqui.
+import 'dart:ffi';
+
+import 'package:ffi/ffi.dart';
+
+typedef _ExisteCofre = Int32 Function(Pointer<Utf8>);
+typedef _Iniciar = Int32 Function(Pointer<Utf8>, Pointer<Utf8>, Pointer<Utf8>,
+    Pointer<Utf8>, Pointer<Pointer<Utf8>>);
+typedef _Abrir = Pointer<Void> Function(Pointer<Utf8>, Pointer<Utf8>);
+typedef _Texto = Pointer<Utf8> Function(Pointer<Void>);
+typedef _TextoArg = Pointer<Utf8> Function(Pointer<Void>, Pointer<Utf8>);
+typedef _Novo = Int32 Function(
+    Pointer<Void>,
+    Pointer<Utf8>,
+    Pointer<Utf8>,
+    Pointer<Utf8>,
+    Pointer<Utf8>,
+    Pointer<Utf8>,
+    Pointer<Utf8>,
+    Pointer<Utf8>,
+    Pointer<Utf8>);
+typedef _Copia = Int32 Function(Pointer<Void>, Pointer<Utf8>);
+typedef _Liberar = Void Function(Pointer<Utf8>);
+
+extension on String {
+  T comUtf8<T>(T Function(Pointer<Utf8>) uso) {
+    final ponteiro = toNativeUtf8();
+    try {
+      return uso(ponteiro);
+    } finally {
+      calloc.free(ponteiro);
+    }
+  }
+}
+
+class Core {
+  Core() : _lib = DynamicLibrary.open('librnh.so');
+
+  final DynamicLibrary _lib;
+  Pointer<Void> _app = nullptr;
+
+  bool get aberto => _app != nullptr;
+
+  String _ler(Pointer<Utf8> texto) {
+    final valor = texto.toDartString();
+    _lib.lookupFunction<_Liberar, void Function(Pointer<Utf8>)>(
+        'rnh_liberar_texto')(texto);
+    return valor;
+  }
+
+  bool existeCofre(String pasta) => pasta.comUtf8((p) =>
+      _lib.lookupFunction<_ExisteCofre, int Function(Pointer<Utf8>)>(
+          'rnh_existe_cofre')(p) ==
+      1);
+
+  String? iniciar(String pasta, String nome, String area, String senha) {
+    final codigo = calloc<Pointer<Utf8>>();
+    final resultado = pasta.comUtf8((p) => nome.comUtf8((n) =>
+        area.comUtf8((a) => senha.comUtf8((s) => _lib.lookupFunction<
+                _Iniciar,
+                int Function(Pointer<Utf8>, Pointer<Utf8>, Pointer<Utf8>,
+                    Pointer<Utf8>, Pointer<Pointer<Utf8>>)>('rnh_iniciar')(
+            p, n, a, s, codigo)))));
+    if (resultado != 0) {
+      calloc.free(codigo);
+      return null;
+    }
+    final texto = _ler(codigo.value);
+    calloc.free(codigo);
+    return texto;
+  }
+
+  bool abrir(String pasta, String senha) {
+    _app = pasta.comUtf8((p) => senha.comUtf8((s) => _lib.lookupFunction<
+            _Abrir, Pointer<Void> Function(Pointer<Utf8>, Pointer<Utf8>)>(
+        'rnh_abrir')(p, s)));
+    return aberto;
+  }
+
+  List<String> tipos() => _ler(_lib
+          .lookupFunction<_Texto, Pointer<Utf8> Function(Pointer<Void>)>(
+              'rnh_tipos')(_app))
+      .split('\n')
+      .where((t) => t.isNotEmpty)
+      .toList();
+
+  List<String> sugerirRuas(String prefixo) => prefixo.comUtf8((p) => _ler(_lib
+          .lookupFunction<_TextoArg,
+              Pointer<Utf8> Function(Pointer<Void>, Pointer<Utf8>)>(
+              'rnh_sugerir_ruas')(_app, p))
+      .split('\n')
+      .where((r) => r.isNotEmpty)
+      .toList());
+
+  bool novo(String rua, String numero, String tipo, String descricao,
+      String bairro, String nome, String telefone, String foto) {
+    return rua.comUtf8((r) => numero.comUtf8((n) => tipo.comUtf8((t) =>
+            descricao.comUtf8((d) => bairro.comUtf8((b) => nome.comUtf8((no) =>
+                telefone.comUtf8((te) => foto.comUtf8((f) => _lib
+                    .lookupFunction<
+                        _Novo,
+                        int Function(
+                            Pointer<Void>,
+                            Pointer<Utf8>,
+                            Pointer<Utf8>,
+                            Pointer<Utf8>,
+                            Pointer<Utf8>,
+                            Pointer<Utf8>,
+                            Pointer<Utf8>,
+                            Pointer<Utf8>,
+                            Pointer<Utf8>)>('rnh_novo')(
+                        _app, r, n, t, d, b, no, te, f)))))))) ==
+        0;
+  }
+
+  List<List<String>> buscar(String texto) => texto.comUtf8((t) => _ler(_lib
+          .lookupFunction<_TextoArg,
+              Pointer<Utf8> Function(Pointer<Void>, Pointer<Utf8>)>(
+              'rnh_buscar')(_app, t))
+      .split('\n')
+      .where((l) => l.isNotEmpty)
+      .map((l) => l.split('\t'))
+      .toList());
+
+  String mostrar(String id) => id.comUtf8((i) => _ler(_lib.lookupFunction<
+          _TextoArg, Pointer<Utf8> Function(Pointer<Void>, Pointer<Utf8>)>(
+      'rnh_mostrar')(_app, i)));
+
+  bool copiaCriar(String caminho) => caminho.comUtf8((c) =>
+      _lib.lookupFunction<_Copia, int Function(Pointer<Void>, Pointer<Utf8>)>(
+              'rnh_copia_criar')(_app, c) ==
+          0);
+
+  bool copiaRestaurar(String caminho) => caminho.comUtf8((c) =>
+      _lib.lookupFunction<_Copia, int Function(Pointer<Void>, Pointer<Utf8>)>(
+              'rnh_copia_restaurar')(_app, c) ==
+          0);
+}
