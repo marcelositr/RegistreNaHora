@@ -177,7 +177,8 @@ int novo(Sessao& sessao, const Opcoes& opcoes) {
 
     // Tipo novo nasce na hora, sem cadastro prévio.
     CatalogoDeTipos tipos = sessao.repositorio.carregarTipos();
-    if (tipos.adicionar(tipo)) {
+    if (!tipos.contem(tipo)) {
+        tipos.adicionar(tipo);
         sessao.repositorio.salvarTipos(tipos);
     }
 
