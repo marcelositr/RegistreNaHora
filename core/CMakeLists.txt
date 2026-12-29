@@ -11,6 +11,7 @@ target_include_directories(rnh_core
         $<INSTALL_INTERFACE:include>)
 
 target_compile_features(rnh_core PUBLIC cxx_std_20)
+set_target_properties(rnh_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 if(MSVC)
     target_compile_options(rnh_core PRIVATE /W4 /permissive- /utf-8)
@@ -23,3 +24,10 @@ else()
         target_compile_options(rnh_core PRIVATE -Werror)
     endif()
 endif()
+
+# Biblioteca compartilhada que a GUI Flutter carrega por FFI.
+# O nome de saída é librnh.so nas três plataformas.
+add_library(rnh_shared SHARED src/rnh_abi.cpp)
+add_library(rnh::shared ALIAS rnh_shared)
+target_link_libraries(rnh_shared PRIVATE rnh_core)
+set_target_properties(rnh_shared PROPERTIES OUTPUT_NAME rnh)
