@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:flutter/material.dart' hide Size;
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -667,6 +668,10 @@ class _TelaDeCapturaState extends State<TelaDeCaptura> {
   String? _tipo;
   late final List<String> _tipos = widget.core.tipos();
   final List<String> _fotos = [];
+  final List<String> _galeria = [];
+  final List<String> _video = [];
+  final List<String> _arquivo = [];
+  List<String> get _anexos => [..._fotos, ..._galeria, ..._video, ..._arquivo];
   double _latitude = 0;
   double _longitude = 0;
   List<String> _sugestoes = [];
@@ -721,8 +726,10 @@ class _TelaDeCapturaState extends State<TelaDeCaptura> {
             Expanded(
               child: OutlinedButton.icon(
                 icon: const Icon(Icons.photo_camera),
-                label: Text('Foto (${_fotos.length})'),
-                onPressed: () async {
+                label: Text('Foto (${_fotos.length}/3)'),
+                onPressed: _fotos.length >= 3
+                    ? null
+                    : () async {
                   try {
                     final imagem = await ImagePicker().pickImage(
                         source: ImageSource.camera,
@@ -744,21 +751,72 @@ class _TelaDeCapturaState extends State<TelaDeCaptura> {
             Expanded(
               child: OutlinedButton.icon(
                 icon: const Icon(Icons.photo_library),
-                label: const Text('Galeria/Print'),
-                onPressed: () async {
+                label: Text('Galeria/Print (${_galeria.length}/1)'),
+                onPressed: _galeria.isNotEmpty
+                    ? null
+                    : () async {
                   try {
                     final imagem = await ImagePicker().pickImage(
                         source: ImageSource.gallery,
                         maxWidth: 1024,
                         imageQuality: 60,
                         requestFullMetadata: false);
-                    if (imagem != null) setState(() => _fotos.add(imagem.path));
+                    if (imagem != null) setState(() => _galeria.add(imagem.path));
                   } catch (_) {
                     if (mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
                               content: Text('A galeria não respondeu.')));
                     }
+                  }
+                },
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                icon: const Icon(Icons.videocam),
+                label: Text('Vídeo (${_video.length}/1)'),
+                onPressed: _video.isNotEmpty
+                    ? null
+                    : () async {
+                  try {
+                    final video = await ImagePicker().pickVideo(
+                        source: ImageSource.camera,
+                        maxDuration: const Duration(seconds: 30));
+                    if (video != null) {
+                      setState(() => _video.add(video.path));
+                    }
+                  } catch (_) {
+                    if (mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                              content: Text('A câmera não respondeu.')));
+                    }
+                  }
+                },
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: OutlinedButton.icon(
+                icon: const Icon(Icons.attach_file),
+                label: Text('Arquivo (${_arquivo.length}/1)'),
+                onPressed: _arquivo.isNotEmpty
+                    ? null
+                    : () async {
+                  final arquivo = await FilePicker.pickFile(
+                      type: FileType.custom,
+                      allowedExtensions: [
+                        'pdf', 'doc', 'docx', 'xls', 'xlsx', 'txt', 'odt'
+                      ]);
+                  final caminho = arquivo?.path;
+                  if (caminho != null) {
+                    setState(() => _arquivo.add(caminho));
                   }
                 },
               ),
@@ -792,7 +850,7 @@ class _TelaDeCapturaState extends State<TelaDeCaptura> {
             });
           },
         ),
-        if (_fotos.isNotEmpty)
+        if (_anexos.isNotEmpty)
           Wrap(
             spacing: 8,
             children: [
@@ -800,6 +858,21 @@ class _TelaDeCapturaState extends State<TelaDeCaptura> {
                 Chip(
                   label: Text('Foto ${i + 1}'),
                   onDeleted: () => setState(() => _fotos.removeAt(i)),
+                ),
+              for (var i = 0; i < _galeria.length; i++)
+                Chip(
+                  label: const Text('Print'),
+                  onDeleted: () => setState(() => _galeria.removeAt(i)),
+                ),
+              for (var i = 0; i < _video.length; i++)
+                Chip(
+                  label: const Text('Vídeo'),
+                  onDeleted: () => setState(() => _video.removeAt(i)),
+                ),
+              for (var i = 0; i < _arquivo.length; i++)
+                Chip(
+                  label: Text(_arquivo[i].split('/').last),
+                  onDeleted: () => setState(() => _arquivo.removeAt(i)),
                 ),
             ],
           ),
@@ -843,7 +916,7 @@ class _TelaDeCapturaState extends State<TelaDeCaptura> {
         _bairro.text,
         _nome.text,
         _telefone.text,
-        _fotos,
+        _anexos,
         _latitude,
         _longitude);
     ScaffoldMessenger.of(context).showSnackBar(
@@ -857,6 +930,9 @@ class _TelaDeCapturaState extends State<TelaDeCaptura> {
         _nome.clear();
         _telefone.clear();
         _fotos.clear();
+        _galeria.clear();
+        _video.clear();
+        _arquivo.clear();
         _latitude = 0;
         _longitude = 0;
         _sugestoes = [];
