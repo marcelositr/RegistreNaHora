@@ -16,6 +16,7 @@
 
 namespace rnh {
 namespace {
+namespace fs = std::filesystem;
 
 std::string lerArquivo(const std::filesystem::path& caminho) {
     std::ifstream entrada(caminho, std::ios::binary);
@@ -33,6 +34,8 @@ void gravarArquivo(const std::filesystem::path& caminho, const Bytes& conteudo) 
 // Identidade guardada cifrada com a chave do cofre; pares pareados
 // em pares.txt (nome, impressão digital). Rede só local, acionada
 // pela pessoa: central escuta, coletor conecta.
+
+} // namespace
 
 IdentidadeDoAparelho RedeLocal::identidade() {
     const fs::path arquivo = pasta_ / "identidade.cifrado";
@@ -65,8 +68,6 @@ std::map<std::string, std::string> RedeLocal::pares() {
     }
     return lista;
 }
-
-} // namespace
 
 namespace {
 
