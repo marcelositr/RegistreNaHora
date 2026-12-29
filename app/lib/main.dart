@@ -5,7 +5,7 @@
 import 'dart:ffi';
 
 import 'package:ffi/ffi.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Size;
 
 typedef _AbiVersionNative = Uint32 Function();
 typedef _NormalizarNative = Int32 Function(
