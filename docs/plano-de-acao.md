@@ -44,7 +44,7 @@ por Marcelo.
       2026-12-29 (19/19): cofre Argon2id + recuperação, banco
       SQLCipher com a chave do cofre, anexo cifrado, bloqueio por
       inatividade e espera crescente.
-- [ ] 8. Cópia de segurança/restauração cifrada sem duplicar + lembrete.
+- [x] 8. Cópia de segurança/restauração cifrada sem duplicar + lembrete.
 - [ ] 9. CLI `rnh`: novo, buscar, listar, mostrar, tipos, cópia.
 - [ ] 10. GUI Android: Material 3, captura limpa, menu hambúrguer,
       tema claro/escuro/automático, primeiro uso/tutorial,

@@ -50,9 +50,9 @@ Atualizado em 2026-12-29.
 
 ## Próximo passo
 
-Merge da branch `fase-07-seguranca` na `main` com aprovação de
-Marcelo. Depois item 8, cópia de segurança/restauração cifrada sem
-duplicar. Dado real só depois do item 8 testado.
+Itens 6, 7 e 8 mergeados na `main` (PRs #5, #6 e #7). Segurança e
+cópia testadas: dado real liberado no core. Próximo item 9, CLI
+`rnh` completa; depois item 10, GUI Android.
 
 ## Pendências de decisão
 

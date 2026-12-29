@@ -40,6 +40,11 @@ public:
         const std::string& novaSenha);
 };
 
+// Argon2id com os parâmetros do cofre; a cópia de segurança usa a
+// mesma derivação a partir da senha do app.
+Bytes derivarChaveDaSenha(const std::string& senha, const Bytes& sal);
+Bytes gerarSal();
+
 // Anexo cifrado com a chave do cofre: nonce + etiqueta + conteúdo.
 Bytes cifrarComChaveDoCofre(const Bytes& chave, const Bytes& claro);
 std::optional<Bytes> decifrarComChaveDoCofre(
