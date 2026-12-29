@@ -243,4 +243,27 @@ class Core {
       _lib.lookupFunction<_Copia, int Function(Pointer<Void>, Pointer<Utf8>)>(
               'rnh_copia_restaurar')(_app, c) ==
           0);
+
+  String impressao() => _ler(_lib
+      .lookupFunction<_Texto, Pointer<Utf8> Function(Pointer<Void>)>(
+          'rnh_impressao')(_app));
+
+  List<List<String>> pares() => _ler(_lib
+          .lookupFunction<_Texto, Pointer<Utf8> Function(Pointer<Void>)>(
+              'rnh_pares')(_app))
+      .split('\n')
+      .where((l) => l.isNotEmpty)
+      .map((l) => l.split('\t'))
+      .toList();
+
+  bool parear(String nome, String impressao) => nome.comUtf8((n) =>
+      impressao.comUtf8((i) => _lib.lookupFunction<_Exportar,
+                  int Function(Pointer<Void>, Pointer<Utf8>, Pointer<Utf8>)>(
+              'rnh_parear')(_app, n, i) ==
+          0));
+
+  String sincronizar(String endereco) => endereco.comUtf8((e) => _ler(_lib
+      .lookupFunction<_TextoArg,
+          Pointer<Utf8> Function(Pointer<Void>, Pointer<Utf8>)>(
+          'rnh_sincronizar')(_app, e)));
 }

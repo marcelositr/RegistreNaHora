@@ -621,6 +621,17 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
               },
             ),
             ListTile(
+              leading: const Icon(Icons.sync),
+              title: const Text('Central e aparelhos'),
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                        builder: (_) => TelaDaCentral(core: widget.core)));
+              },
+            ),
+            ListTile(
               leading: const Icon(Icons.settings),
               title: const Text('Configurações'),
               onTap: () {
@@ -1531,6 +1542,99 @@ class _TelaDaLixeiraState extends State<TelaDaLixeira> {
                   ),
               ],
             ),
+    );
+  }
+}
+
+
+// Central e aparelhos pareados: parear uma vez, sincronizar num toque.
+class TelaDaCentral extends StatefulWidget {
+  const TelaDaCentral({super.key, required this.core});
+  final Core core;
+  @override
+  State<TelaDaCentral> createState() => _TelaDaCentralState();
+}
+
+class _TelaDaCentralState extends State<TelaDaCentral> {
+  final _nome = TextEditingController();
+  final _impressao = TextEditingController();
+  final _endereco = TextEditingController();
+  String _resultado = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final pares = widget.core.pares();
+    return Scaffold(
+      appBar: AppBar(title: const Text('Central e aparelhos')),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          const Text('Impressão digital deste aparelho:'),
+          SelectableText(widget.core.impressao()),
+          const SizedBox(height: 8),
+          OutlinedButton(
+            onPressed: () => SharePlus.instance.share(ShareParams(
+                text: 'RNH pareamento: ${widget.core.impressao()}')),
+            child: const Text('Compartilhar impressão'),
+          ),
+          const Divider(height: 32),
+          Text('Aparelhos pareados',
+              style: Theme.of(context).textTheme.titleMedium),
+          if (pares.isEmpty) const Text('Nenhum ainda.'),
+          for (final par in pares)
+            ListTile(
+              title: Text(par[0]),
+              subtitle: Text(par.length > 1 ? par[1].substring(0, 16) : ''),
+            ),
+          TextField(
+              controller: _nome,
+              decoration:
+                  const InputDecoration(labelText: 'Nome do aparelho (ex.: PC)')),
+          TextField(
+              controller: _impressao,
+              decoration: const InputDecoration(
+                  labelText: 'Impressão digital dele')),
+          const SizedBox(height: 12),
+          FilledButton(
+            onPressed: () {
+              if (widget.core
+                  .parear(_nome.text.trim(), _impressao.text.trim())) {
+                _nome.clear();
+                _impressao.clear();
+                setState(() => _resultado = 'Pareado ✓');
+              }
+            },
+            child: const Text('Parear'),
+          ),
+          const Divider(height: 32),
+          Text('Sincronizar com a central',
+              style: Theme.of(context).textTheme.titleMedium),
+          TextField(
+              controller: _endereco,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(
+                  labelText: 'Endereço da central (ex.: 192.168.0.10)')),
+          const SizedBox(height: 12),
+          FilledButton(
+            onPressed: () async {
+              setState(() => _resultado = 'Sincronizando...');
+              // Rede bloqueia: roda fora da tela para não travar.
+              final resultado =
+                  await Future(() => widget.core.sincronizar(_endereco.text.trim()));
+              if (!mounted) return;
+              setState(() => _resultado = resultado.startsWith('erro')
+                  ? resultado
+                  : 'Sincronizado: enviei ${resultado.split(' ')[0]}, '
+                      'recebi ${resultado.split(' ')[1]} registro(s).');
+            },
+            child: const Text('Sincronizar agora'),
+          ),
+          if (_resultado.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            Text(_resultado),
+          ],
+        ],
+      ),
     );
   }
 }

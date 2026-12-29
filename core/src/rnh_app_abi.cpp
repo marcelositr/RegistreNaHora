@@ -12,6 +12,7 @@
 
 #include "rnh/compartilhar.hpp"
 #include "rnh/copia_de_seguranca.hpp"
+#include "rnh/rede_local.hpp"
 #include "rnh/repositorio_sqlcipher.hpp"
 
 namespace fs = std::filesystem;
@@ -471,6 +472,56 @@ int rnh_copia_restaurar(void* app, const char* caminho) {
         return 0;
     } catch (...) {
         return 1;
+    }
+}
+
+
+char* rnh_impressao(void* app) {
+    try {
+        auto* sessao = static_cast<App*>(app);
+        RedeLocal rede(sessao->pasta, sessao->chave, sessao->repositorio);
+        return duplicar(rede.identidade().impressaoDigital());
+    } catch (...) {
+        return duplicar("");
+    }
+}
+
+char* rnh_pares(void* app) {
+    try {
+        auto* sessao = static_cast<App*>(app);
+        RedeLocal rede(sessao->pasta, sessao->chave, sessao->repositorio);
+        std::string texto;
+        for (const auto& [nome, impressao] : rede.pares()) {
+            texto += nome + "\t" + impressao + "\n";
+        }
+        return duplicar(texto);
+    } catch (...) {
+        return duplicar("");
+    }
+}
+
+int rnh_parear(void* app, const char* nome, const char* impressao) {
+    try {
+        auto* sessao = static_cast<App*>(app);
+        RedeLocal rede(sessao->pasta, sessao->chave, sessao->repositorio);
+        rede.parear(campo(nome), campo(impressao));
+        return 0;
+    } catch (...) {
+        return 1;
+    }
+}
+
+// Devolve "enviados recebidos" ou "erro: mensagem".
+char* rnh_sincronizar(void* app, const char* endereco) {
+    try {
+        auto* sessao = static_cast<App*>(app);
+        RedeLocal rede(sessao->pasta, sessao->chave, sessao->repositorio);
+        const auto [enviados, recebidos] =
+            rede.sincronizarCom(campo(endereco), 47878);
+        return duplicar(std::to_string(enviados) + " " +
+                        std::to_string(recebidos));
+    } catch (const std::exception& erro) {
+        return duplicar(std::string("erro: ") + erro.what());
     }
 }
 
