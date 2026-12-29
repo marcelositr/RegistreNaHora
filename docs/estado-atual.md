@@ -11,7 +11,10 @@ Atualizado em 2026-12-28.
   auditado em 2026-12-28, com termos e decisões uniformizados.
 - Protótipo descartável "Caderno de Campo" serviu para validar o fluxo;
   **não é o produto** e não deve ser compartilhado (dados pessoais).
-- Ainda **não há código do produto**.
+- Marco 0 iniciado na branch `fase-02-core`: esqueleto do core C++20
+  com domínio inicial (`Endereco`, `NormalizadorDeRua`), ABI C pequena,
+  testes Catch2, presets CMake e CI Linux/Windows. Testes locais
+  verdes; aceite da fase depende da CI remota.
 - Stack fechada e enxugada: core C++20 + CLI completa, GUI Dart/Flutter
   opcional (Android, Linux e Windows no fechamento), SQLCipher,
   OpenSSL 3.5 LTS e CMake/Ninja; papéis coletor/central/ambos,
@@ -23,10 +26,8 @@ Atualizado em 2026-12-28.
 
 ## Próximo passo
 
-Marco 0, fase 2 do plano: core C++20 (`librnh`) mínimo e portável,
-com domínio, ABI C pequena, testes e CI em Linux e Windows, nas
-versões de `versoes.md`. Depois, as provas de SQLCipher/OpenSSL,
-Flutter/FFI e TLS local.
+Fechar a fase 2 com CI Linux/Windows verde e PR aprovado por Marcelo.
+Depois, as provas de SQLCipher/OpenSSL, Flutter/FFI e TLS local.
 
 ## Pendências de decisão
 
