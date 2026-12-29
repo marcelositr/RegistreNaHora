@@ -50,7 +50,7 @@ ExternalProject_Add(rnh_sqlcipher
         --disable-shared
         --disable-tcl
         --with-tempstore=yes
-    BUILD_COMMAND make -j2 libsqlite3.la
+    BUILD_COMMAND make -j2
     INSTALL_COMMAND make install
     BUILD_BYPRODUCTS ${RNH_DEPS_PREFIX}/sqlcipher/lib/libsqlite3.a
     BUILD_IN_SOURCE 0)
