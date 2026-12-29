@@ -2,6 +2,7 @@
 
 #include <openssl/asn1.h>
 #include <openssl/evp.h>
+#include <openssl/pem.h>
 #include <openssl/x509.h>
 #include <openssl/x509v3.h>
 
@@ -97,3 +98,30 @@ const std::string& IdentidadeDoAparelho::impressaoDigital() const noexcept {
 }
 
 } // namespace rnh
+
+std::string IdentidadeDoAparelho::exportar() const {
+    BIO* bio = BIO_new(BIO_s_mem());
+    exigir(bio != nullptr, "falha ao exportar identidade");
+    PEM_write_bio_PrivateKey(bio, impl_->chave, nullptr, nullptr, 0, nullptr, nullptr);
+    PEM_write_bio_X509(bio, impl_->certificado);
+    char* dados = nullptr;
+    const long tamanho = BIO_get_mem_data(bio, &dados);
+    std::string pem(dados, static_cast<std::size_t>(tamanho));
+    BIO_free(bio);
+    return pem;
+}
+
+IdentidadeDoAparelho IdentidadeDoAparelho::importar(
+    std::string_view nome, std::string_view pem) {
+    BIO* bio = BIO_new_mem_buf(pem.data(), static_cast<int>(pem.size()));
+    exigir(bio != nullptr, "falha ao importar identidade");
+    auto impl = std::make_unique<Impl>();
+    impl->nome = std::string(nome);
+    impl->chave = PEM_read_bio_PrivateKey(bio, nullptr, nullptr, nullptr);
+    impl->certificado = PEM_read_bio_X509(bio, nullptr, nullptr, nullptr);
+    BIO_free(bio);
+    exigir(impl->chave != nullptr && impl->certificado != nullptr,
+        "identidade guardada está quebrada");
+    impl->impressaoDigital = impressaoDigitalDe(impl->certificado);
+    return IdentidadeDoAparelho(std::move(impl));
+}

@@ -31,6 +31,12 @@ public:
     // QR do pareamento carrega e que o outro lado confere na sessão.
     [[nodiscard]] const std::string& impressaoDigital() const noexcept;
 
+    // Guarda e retoma a identidade (PEM chave+certificado). Quem
+    // chama cifra antes de gravar: a privada não mora em claro.
+    [[nodiscard]] std::string exportar() const;
+    static IdentidadeDoAparelho importar(std::string_view nome,
+        std::string_view pem);
+
 private:
     struct Impl;
     explicit IdentidadeDoAparelho(std::unique_ptr<Impl> impl);
