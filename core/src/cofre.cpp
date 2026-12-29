@@ -282,6 +282,12 @@ std::optional<std::string> Cofre::trocarSenha(const std::string& arquivo,
         embrulhar(novaSenha, *chave), lerEmbrulho(arquivo, "recuperacao"));
 }
 
+Bytes derivarChaveDaSenha(const std::string& senha, const Bytes& sal) {
+    return derivarComArgon2id(senha, sal);
+}
+
+Bytes gerarSal() { return aleatorios(kTamanhoDoSal); }
+
 Bytes cifrarComChaveDoCofre(const Bytes& chave, const Bytes& claro) {
     const Bytes nonce = aleatorios(kTamanhoDoNonce);
     Bytes etiqueta;
