@@ -76,7 +76,7 @@ por Marcelo.
 
 - [ ] 15. GUI e CLI Windows; um pacote assinado (MSIX ou instalador,
       não os dois); aviso de firewall documentado.
-- [x] 16. Vídeo curto, arquivos, widget e biometria. Adiantarado em
+- [x] 16. Vídeo curto, arquivos, widget e biometria. Adiantado em
       2026-12-29 por decisão de Marcelo (PRs #11, #12 e #13):
       limites de anexo 3 fotos/1 print/1 vídeo de 30s/1 documento,
       widget "Novo registro" sem dado sensível, biometria opcional
