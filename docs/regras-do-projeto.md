@@ -15,6 +15,8 @@
 
 - Adicionar sincronização online, conta, nuvem, analytics, anúncio ou assinatura.
 - Adicionar iOS/web. Flutter é a GUI aprovada; outra GUI multiplataforma exige ok.
+- Usar API só de Linux/POSIX ou só de Windows dentro do core. Diferença de
+  plataforma mora na borda, atrás de interface própria.
 - Inventar escopo, dependência ou funcionalidade.
 - Apagar dados/arquivos, fazer merge, abrir o repositório, publicar.
 - Transformar em sistema da empresa ou relatório formal.

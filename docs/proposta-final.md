@@ -45,7 +45,7 @@ core/    librnh em C++20: domínio, dados, segurança, carga.
          Interface C fina e estável; exceção nunca atravessa a fronteira.
 cli/     rnh: cliente completo no terminal. O produto funciona sem GUI.
          O receptor de carga no PC é a própria CLI.
-app/     GUI Dart/Flutter (Android + Linux), Material 3.
+app/     GUI Dart/Flutter (Android, Linux e Windows), Material 3.
          Nenhuma regra de negócio na tela.
 docs/    segundo cérebro: decisões, especificação, padrões, plano.
 ```
@@ -120,7 +120,7 @@ hostil durante a carga, arquivo de cópia vazado.
   receita de build documentada, artefato com hash publicado; quem
   quiser conferir que o APK veio daquele código, consegue.
 - **Release assinada e versionada:** SemVer, changelog legível, APK e
-  binário Linux assinados, migração de banco testada a partir de cada
+  binários Linux/Windows assinados, migração de banco testada a partir de cada
   versão anterior suportada.
 - **Dados com futuro:** formato de banco, cópia e carga versionados;
   id próprio por registro; data de criação imutável e marca de editado;
@@ -167,13 +167,13 @@ não acidente.
 
 ## 8. Ordem de construção e aceite
 
-1. Core com domínio, interface C e testes no Linux.
+1. Core portável com domínio, interface C e testes/CI em Linux e Windows.
 2. Segurança: senha, recuperação, banco e fotos e arquivos cifrados.
 3. CLI completa sobre o core.
 4. Captura e organização no core; foto/print antes de vídeo/arquivo.
 5. Cópia de segurança e restauração sem duplicar.
 6. Pareamento por QR e carga/sincronização pela rede local.
-7. GUI Flutter Android + Linux, widget, compartilhar, tutorial.
+7. GUI Flutter Android, Linux e Windows, widget, compartilhar, tutorial.
 8. Endurecimento: red team, fuzzing, acessibilidade, desempenho em
    aparelho fraco, uso na rota real, correções.
 9. Release assinada; decisão de abrir o repositório e publicar.

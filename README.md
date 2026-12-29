@@ -5,7 +5,7 @@
 Captura rápida de registros em campo: endereço, descrição e fotos em
 segundos, com busca, compartilhamento, cópia de segurança e sincronização
 só pela rede local. Core C++20 + CLI completa; GUI Flutter opcional
-(Android e Linux), com papéis de coletor, central ou ambos. Feito para quem
+(Android, Linux e Windows no fechamento), com papéis de coletor, central ou ambos. Feito para quem
 trabalha na rua: leituristas, entregadores, técnicos, fiscais e vistoriadores.
 
 É o livro de memória cifrado de quem trabalha em campo: registra o que
@@ -26,7 +26,7 @@ para o grupo em dois toques — sem explicar nada.
 ## Estado
 
 Produto definido, código ainda não iniciado. Repositório privado por
- enquanto; abrir é decisão do autor.
+enquanto; abrir é decisão do autor.
 Licença AGPL-3.0 (ver `LICENSE`).
 
 ## Segundo cérebro

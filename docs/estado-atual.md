@@ -13,13 +13,15 @@ Atualizado em 2026-12-28.
   **não é o produto** e não deve ser compartilhado (dados pessoais).
 - Ainda **não há código do produto**.
 - Stack fechada: core C++20 + CLI completa, GUI Dart/Flutter opcional
-  (Android + Linux), papéis coletor/central/ambos, pareamento por
-  QR/código e sincronização somente na rede local. Ver decisões 15 a 17.
+  (Android, Linux e Windows no fechamento), papéis
+  coletor/central/ambos, pareamento por QR/código e sincronização
+  somente na rede local. Ver decisões 15 a 18.
 
 ## Próximo passo
 
-Fase 2 do plano: core C++20 (`librnh`) com domínio, interface C, testes
-no Linux e CI. CLI completa em seguida; GUI Flutter depois.
+Fase 2 do plano: core C++20 (`librnh`) portável, com domínio,
+interface C, testes e CI em Linux e Windows. CLI completa em seguida;
+GUI Flutter depois.
 
 ## Pendências de decisão
 

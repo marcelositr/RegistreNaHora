@@ -40,7 +40,7 @@ Este documento é o contrato; código que viola isto não entra.
   Subconjunto disciplinado: sem ponteiro cru dono de memória, sem
   template esperto à toa, RAII para todo recurso.
 - `cli/` — `rnh`, cliente completo do core no terminal.
-- `app/` — GUI Dart/Flutter (Android + Linux). Sem regra de negócio.
+- `app/` — GUI Dart/Flutter (Android, Linux e Windows). Sem regra de negócio.
 - `docs/` — segundo cérebro.
 
 Sem overengineering: nada de camada, padrão ou abstração que não pague

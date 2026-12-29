@@ -18,12 +18,14 @@ leia nesta ordem:
 - Produto: livro de memória cifrado de quem trabalha na rua.
   Captura em segundos, busca em segundos, compartilhar em dois toques.
 - Produto = core C++20 (`librnh`) + CLI `rnh` completa; GUI Dart/Flutter
-  (Android + Linux) é cliente opcional, sem regra de negócio na tela.
+  (Android, Linux e Windows) é cliente opcional, sem regra de negócio na tela.
 - Dados no aparelho, sem conta, sem nuvem, sem analytics/anúncio. Rede
   só local e só no envio de carga acionado pela pessoa.
 - Captura sem cadastro prévio: o sistema aprende com o uso.
 - Tela de captura limpa; o resto mora no menu hambúrguer.
 - Segurança real: senha + criptografia + código de recuperação.
+- Windows é alvo final desde o desenho: core portável e CI compilando/
+  testando em Linux e Windows desde a fase 2; nada de API só POSIX no core.
 
 ## Como trabalhar
 

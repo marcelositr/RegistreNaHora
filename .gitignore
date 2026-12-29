@@ -34,3 +34,10 @@ keystore.properties
 
 # Sistema
 .DS_Store
+
+# Windows
+*.exe
+*.dll
+*.lib
+*.pdb
+windows/flutter/ephemeral/

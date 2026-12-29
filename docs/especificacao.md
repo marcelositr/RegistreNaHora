@@ -19,7 +19,7 @@ Não é sistema da empresa, não é relatório, não é rede social, não é nuv
   qualquer pessoa de campo no Brasil, com Android de entrada, muitas vezes
   aparelho da empresa.
 - **[decidido]** Celular só Android (empresa de campo no Brasil não fornece
-  iPhone); PC/Linux entra como central e cliente pela CLI/GUI.
+  iPhone); PC Linux/Windows entra como central e cliente pela CLI/GUI.
 - **[aprovado]** No primeiro uso, a pessoa escolhe a área de trabalho
   (leitura/entrega/técnico/fiscal/outro) e recebe tipos iniciais enxutos daquela
   área. Tudo editável depois. Isso resolve "generalizado" sem tela genérica:
@@ -50,7 +50,7 @@ Não é sistema da empresa, não é relatório, não é rede social, não é nuv
 
 ## 5. Telas e navegação
 
-Material Design 3 atual no Flutter (Android e Linux). **[decidido]**
+Material Design 3 atual no Flutter (Android, Linux e Windows). **[decidido]**
 
 - **Captura (tela principal, limpa):** rua, número, tipos em botões,
   descrição, fotos e arquivos, salvar fixo ao alcance do polegar.
@@ -153,14 +153,17 @@ Material Design 3 atual no Flutter (Android e Linux). **[decidido]**
 ## 13. Tecnologia [decidido]
 
 - Core `librnh` em C++20 com interface C estável; CLI `rnh` completa
-  (produto funciona sem GUI); GUI Dart/Flutter opcional, Android + Linux.
+  (produto funciona sem GUI); GUI Dart/Flutter opcional para Android,
+  Linux e Windows. Android/Linux primeiro; Windows fecha o produto,
+  com core portável e CI em Linux/Windows desde a fase 2.
 - SQLite cifrado (SQLCipher); fotos e arquivos AES-256-GCM; biometria opcional.
 - Câmera/galeria/vídeo/arquivos pelos seletores do Android;
   GPS pelo sistema, sem Google Play Services.
 - Compartilhar nativo; cópia de segurança em arquivo; pareamento por
   QR/código e sincronização cifrada somente pela rede local, com papéis
   coletor/central/ambos e permissão por aparelho pareado.
-- Android mínimo 8.0 (API 26). Testes do core no Linux e de tela na GUI.
+- Android mínimo 8.0 (API 26); desktop Linux e Windows 10/11 64 bits.
+  Testes do core em Linux/Windows e de tela na GUI.
 - Licença AGPL-3.0; repositório privado por enquanto, abrir é decisão futura.
 
 ## 14. Fora da v1 (de propósito)
@@ -182,6 +185,7 @@ Material Design 3 atual no Flutter (Android e Linux). **[decidido]**
 | Dado de terceiro vazando no grupo | Nome/telefone fora do compartilhar por padrão |
 | Vídeo comendo o armazenamento | Limite de duração/tamanho + tela de espaço |
 | Pessoa desiste por burocracia | Captura sem cadastro prévio; sistema aprende com o uso |
+| Empresa só tem Windows na central | Windows é alvo final; core portável e CI Linux/Windows desde a fase 2 |
 
 ## 16. Ordem de construção
 
@@ -191,7 +195,7 @@ Material Design 3 atual no Flutter (Android e Linux). **[decidido]**
 4. CLI completa; captura e organização no core.
 5. Cópia de segurança/restauração + lembrete.
 6. Pareamento por QR/código e sincronização só na rede local.
-7. GUI Flutter Android/Linux, compartilhar, widget, tutorial.
+7. GUI Flutter Android/Linux/Windows, compartilhar, widget, tutorial.
 8. Endurecimento red/blue, acessibilidade, desempenho, rota real.
 9. Release assinada e reprodutível; decidir abertura/publicação.
 

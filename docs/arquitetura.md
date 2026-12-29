@@ -12,25 +12,53 @@ O produto é o **core + CLI**; a GUI é um cliente opcional dele.
 - **`rnh`** — CLI completa sobre o core: tudo que o app faz, no terminal
   (`novo`, `buscar`, `listar`, `mostrar`, `tipos`, `copia`, `carga`).
   O receptor do PC é a própria CLI (`rnh carga receber`).
-- **GUI Dart/Flutter** — Android e Linux com o mesmo código, Material 3,
-  chamando o core via FFI. Nenhuma regra de negócio na tela. O que é só
-  do Android (widget, compartilhar, câmera, biometria) fica numa parte
-  nativa pequena do app.
+- **GUI Dart/Flutter** — Android, Linux e Windows com o mesmo código,
+  Material 3, chamando o core via FFI. Nenhuma regra de negócio na tela.
+  O que é só de uma plataforma (widget/compartilhar/câmera no Android,
+  DPAPI/Windows Hello e instalador no Windows) fica numa parte nativa
+  pequena do app.
 - SQLite cifrado (SQLCipher) e fotos e arquivos como arquivos cifrados AES-256-GCM
   na área privada; biometria opcional destranca a chave no aparelho.
 - Sem conta, sem nuvem, sem analytics ou anúncio. Rede só local e só
   quando a pessoa aciona a sincronização (Android exige permissão de
   rede mesmo para rede local).
-- Android mínimo 8.0 (API 26). Testes do core no Linux, sem celular.
+- Android mínimo 8.0 (API 26). Alvo desktop inicial: Linux e
+  Windows 10/11 64 bits. Testes do core em Linux e Windows na CI desde
+  a fase 2, sem depender de celular.
 
 Motivo da revisão: manutenção por Marcelo e por eventual empresa
 parceira. C++20 é língua dele e de qualquer empresa; core independente
 de tela sobrevive a troca de GUI. C11 foi descartado pelo custo manual
 de memória/string/erro; Rust, pela manutenção por terceiros no Brasil.
 
+## Plataformas: Android e Linux primeiro, Windows no fechamento
+
+Windows não é improviso de última hora: é alvo final do produto,
+principalmente como central em PC de empresa. Android e Linux vêm
+primeiro na construção; o pacote Windows fecha o ciclo. Para não pagar
+porte caro no fim, desde a fase 2:
+
+- Core sem API só POSIX/Linux e sem API só Windows. Sistema de arquivos,
+  relógio, aleatoriedade, rede/sockets, armazenamento seguro/biometria e
+  abrir/compartilhar arquivos ficam atrás de interfaces próprias, com
+  implementação por plataforma na borda.
+- UTF-8 nas fronteiras do core; conversão para UTF-16 do Windows só na
+  borda. Caminhos com `std::filesystem`; testes com acento, espaço e
+  quebra de linha CRLF.
+- CMake com presets por plataforma e CI compilando e testando o core em
+  Linux e Windows (GCC/Clang e MSVC), com avisos tratados como erro.
+- Mesma GUI Flutter em Android, Linux e Windows; CLI `rnh` também no
+  Windows, inclusive como central/receptor.
+- No Windows, a central mostra QR/código para parear, documenta o aviso
+  do firewall para rede local e sai em instalador/MSIX assinado.
+  DPAPI/Windows Hello são o equivalente opcional de cofre/biometria.
+- Alvo inicial Windows 10/11 64 bits; confirmar as máquinas da empresa
+  interessada antes da release Windows.
+
 ## Carga pela rede local
 
-Pareamento simples, ideia de Marcelo: o pacote Linux mostra um **QR
+Pareamento simples, ideia de Marcelo: o pacote desktop (Linux ou
+Windows) mostra um **QR
 code na tela** e a pessoa escaneia com o celular. O QR não carrega
 dado pessoal; carrega endereço/porta na rede local, impressão digital
 da chave pública do PC, código de pareamento de uso único com validade
