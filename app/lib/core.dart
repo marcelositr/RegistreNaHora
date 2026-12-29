@@ -94,23 +94,30 @@ class Core {
 
   bool novo(String rua, String numero, String tipo, String descricao,
       String bairro, String nome, String telefone, String foto) {
-    return rua.comUtf8((r) => numero.comUtf8((n) => tipo.comUtf8((t) =>
-            descricao.comUtf8((d) => bairro.comUtf8((b) => nome.comUtf8((no) =>
-                telefone.comUtf8((te) => foto.comUtf8((f) => _lib
-                    .lookupFunction<
-                        _Novo,
-                        int Function(
-                            Pointer<Void>,
-                            Pointer<Utf8>,
-                            Pointer<Utf8>,
-                            Pointer<Utf8>,
-                            Pointer<Utf8>,
-                            Pointer<Utf8>,
-                            Pointer<Utf8>,
-                            Pointer<Utf8>,
-                            Pointer<Utf8>)>('rnh_novo')(
-                        _app, r, n, t, d, b, no, te, f)))))))) ==
-        0;
+    final campos = [rua, numero, tipo, descricao, bairro, nome, telefone, foto]
+        .map((c) => c.toNativeUtf8())
+        .toList();
+    try {
+      final funcao = _lib.lookupFunction<
+          _Novo,
+          int Function(
+              Pointer<Void>,
+              Pointer<Utf8>,
+              Pointer<Utf8>,
+              Pointer<Utf8>,
+              Pointer<Utf8>,
+              Pointer<Utf8>,
+              Pointer<Utf8>,
+              Pointer<Utf8>,
+              Pointer<Utf8>)>('rnh_novo');
+      return funcao(_app, campos[0], campos[1], campos[2], campos[3],
+              campos[4], campos[5], campos[6], campos[7]) ==
+          0;
+    } finally {
+      for (final campo in campos) {
+        calloc.free(campo);
+      }
+    }
   }
 
   List<List<String>> buscar(String texto) => texto.comUtf8((t) => _ler(_lib
