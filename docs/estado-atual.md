@@ -50,9 +50,9 @@ Atualizado em 2026-12-29.
 
 ## Próximo passo
 
-Itens 6, 7 e 8 mergeados na `main` (PRs #5, #6 e #7). Segurança e
-cópia testadas: dado real liberado no core. Próximo item 9, CLI
-`rnh` completa; depois item 10, GUI Android.
+Itens 6 a 9 mergeados na `main` (PRs #5 a #8). CLI `rnh` provada de
+ponta a ponta em 2026-12-29: iniciar, novo, buscar e cópia. Próximo
+item 10, GUI Android com Material 3; depois uso real na rota.
 
 ## Pendências de decisão
 
