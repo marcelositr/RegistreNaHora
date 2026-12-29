@@ -279,6 +279,25 @@ int rnh_exportar_anexo(void* app, const char* anexo_id, const char* destino) {
     }
 }
 
+int rnh_trocar_senha(
+    void* app, const char* senha_atual, const char* nova_senha) {
+    try {
+        auto* sessao = static_cast<App*>(app);
+        const std::string arquivo = lerArquivo(sessao->pasta / "cofre.txt");
+        auto novoArquivo =
+            Cofre::trocarSenha(arquivo, campo(senha_atual), campo(nova_senha));
+        if (!novoArquivo) {
+            return 1;
+        }
+        gravarArquivo(sessao->pasta / "cofre.txt",
+            Bytes(novoArquivo->begin(), novoArquivo->end()));
+        sessao->senha = campo(nova_senha);
+        return 0;
+    } catch (...) {
+        return 1;
+    }
+}
+
 int rnh_copia_criar(void* app, const char* caminho) {
     try {
         auto* sessao = static_cast<App*>(app);

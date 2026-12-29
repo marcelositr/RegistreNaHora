@@ -177,6 +177,13 @@ class Core {
               'rnh_exportar_anexo')(_app, a, d) ==
           0));
 
+  bool trocarSenha(String atual, String nova) => atual.comUtf8((a) =>
+      nova.comUtf8((n) => _lib.lookupFunction<
+                  _Exportar,
+                  int Function(Pointer<Void>, Pointer<Utf8>, Pointer<Utf8>)>(
+              'rnh_trocar_senha')(_app, a, n) ==
+          0));
+
   bool copiaCriar(String caminho) => caminho.comUtf8((c) =>
       _lib.lookupFunction<_Copia, int Function(Pointer<Void>, Pointer<Utf8>)>(
               'rnh_copia_criar')(_app, c) ==

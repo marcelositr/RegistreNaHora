@@ -301,10 +301,12 @@ class _TelaDeBloqueioState extends State<TelaDeBloqueio> {
   bool _soCodigo = false;
 
   void _tentar() {
+    if (_soCodigo) return;
     if (widget.aoDestrancar(_senha.text)) return;
     setState(() {
       _errada = true;
       _errosDeSenha++;
+      if (_errosDeSenha >= 5) _soCodigo = true;
     });
   }
 
@@ -317,14 +319,9 @@ class _TelaDeBloqueioState extends State<TelaDeBloqueio> {
     if (widget.aoDestrancarComCodigo(_codigo.text.trim(), _novaSenha.text)) {
       return;
     }
-    setState(() {
-      _errosDeCodigo++;
-      if (_errosDeCodigo >= 2) _soCodigo = true;
-    });
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(_soCodigo
-            ? 'Código errado de novo. Agora só o código de recuperação abre.'
-            : 'Código errado. Confere e tenta mais uma vez.')));
+    setState(() => _errosDeCodigo++);
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('Código errado. Confere o papel e tenta de novo.')));
   }
 
   @override
@@ -343,6 +340,7 @@ class _TelaDeBloqueioState extends State<TelaDeBloqueio> {
             const SizedBox(height: 32),
             TextField(
               controller: _senha,
+              enabled: !_soCodigo,
               obscureText: !_mostrarSenha,
               autofocus: true,
               onSubmitted: (_) => _tentar(),
@@ -358,12 +356,14 @@ class _TelaDeBloqueioState extends State<TelaDeBloqueio> {
                 ),
               ),
             ),
-            if (_errosDeSenha > 0 && !_soCodigo)
+            if (_errosDeSenha > 0)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(
-                    'Senha errada $_errosDeSenha vez(es). '
-                    '${_errosDeSenha >= 3 ? 'Use o código de recuperação abaixo.' : 'Na terceira, o código de recuperação aparece.'}',
+                    _soCodigo
+                        ? 'Senha bloqueada. Agora só o código de recuperação abre.'
+                        : 'Senha errada. Faltam ${5 - _errosDeSenha} '
+                            'tentativa(s)${_errosDeSenha >= 3 ? ' — ou use o código abaixo' : ''}.',
                     textAlign: TextAlign.center),
               ),
             const SizedBox(height: 16),
@@ -491,6 +491,24 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
                         '3. Para achar depois, busque pelo logradouro.\n'
                         '4. Compartilhar manda o texto pronto pro WhatsApp.\n'
                         '5. Faça cópia de segurança de vez em quando.');
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.settings),
+              title: const Text('Configurações'),
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (context) => TelaDeConfiguracoes(
+                      core: widget.core,
+                      pasta: widget.pasta,
+                      aoTrocarTema: widget.aoTrocarTema,
+                      temaAtual: widget.temaAtual,
+                    ),
+                  ),
+                );
               },
             ),
             ListTile(
@@ -900,6 +918,165 @@ class _TelaDeRegistrosState extends State<TelaDeRegistros> {
               ));
             },
             child: const Text('Compartilhar'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class TelaDeConfiguracoes extends StatefulWidget {
+  const TelaDeConfiguracoes(
+      {super.key,
+      required this.core,
+      required this.pasta,
+      required this.aoTrocarTema,
+      required this.temaAtual});
+
+  final Core core;
+  final String pasta;
+  final void Function(ThemeMode) aoTrocarTema;
+  final ThemeMode temaAtual;
+
+  @override
+  State<TelaDeConfiguracoes> createState() => _TelaDeConfiguracoesState();
+}
+
+class _TelaDeConfiguracoesState extends State<TelaDeConfiguracoes> {
+  final _atual = TextEditingController();
+  final _nova = TextEditingController();
+  final _confirmar = TextEditingController();
+  bool _mostrar = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Configurações')),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Text('Mudar senha',
+              style: Theme.of(context).textTheme.titleMedium),
+          TextField(
+            controller: _atual,
+            obscureText: !_mostrar,
+            decoration: InputDecoration(
+              labelText: 'Senha atual',
+              suffixIcon: IconButton(
+                icon: Icon(
+                    _mostrar ? Icons.visibility_off : Icons.visibility),
+                onPressed: () => setState(() => _mostrar = !_mostrar),
+              ),
+            ),
+          ),
+          TextField(
+            controller: _nova,
+            obscureText: !_mostrar,
+            decoration: const InputDecoration(labelText: 'Nova senha'),
+          ),
+          TextField(
+            controller: _confirmar,
+            obscureText: !_mostrar,
+            decoration:
+                const InputDecoration(labelText: 'Repita a nova senha'),
+          ),
+          const SizedBox(height: 12),
+          FilledButton(
+            onPressed: () {
+              if (_nova.text.length < 4 || _nova.text != _confirmar.text) {
+                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                    content: Text(
+                        'Nova senha de pelo menos 4 letras, repetida igual.')));
+                return;
+              }
+              final ok = widget.core.trocarSenha(_atual.text, _nova.text);
+              ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                  content: Text(ok
+                      ? 'Senha mudada ✓'
+                      : 'Senha atual errada. Não mudou nada.')));
+              if (ok) {
+                _atual.clear();
+                _nova.clear();
+                _confirmar.clear();
+              }
+            },
+            child: const Text('Mudar senha'),
+          ),
+          const Divider(height: 32),
+          ListTile(
+            leading: const Icon(Icons.backup),
+            title: const Text('Cópia de segurança'),
+            subtitle: const Text('Criar e compartilhar, ou restaurar'),
+            onTap: () async {
+              final caminho = '${widget.pasta}/copia.rnh';
+              final escolha = await showDialog<String>(
+                context: context,
+                builder: (context) => SimpleDialog(
+                  title: const Text('Cópia de segurança'),
+                  children: [
+                    SimpleDialogOption(
+                        onPressed: () => Navigator.pop(context, 'criar'),
+                        child: const Text('Criar cópia e compartilhar')),
+                    SimpleDialogOption(
+                        onPressed: () => Navigator.pop(context, 'restaurar'),
+                        child: const Text(
+                            'Restaurar de copia.rnh na pasta do app')),
+                  ],
+                ),
+              );
+              if (!context.mounted || escolha == null) return;
+              if (escolha == 'criar') {
+                if (widget.core.copiaCriar(caminho)) {
+                  await SharePlus.instance.share(ShareParams(
+                      files: [XFile(caminho)],
+                      text: 'Cópia de segurança do RNH'));
+                }
+              } else {
+                final ok = widget.core.copiaRestaurar(caminho);
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                      content: Text(ok
+                          ? 'Cópia restaurada, sem duplicar.'
+                          : 'Não abriu a cópia. Confira o arquivo.')));
+                }
+              }
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.brightness_6),
+            title: const Text('Tema'),
+            subtitle: Text(switch (widget.temaAtual) {
+              ThemeMode.system => 'Automático',
+              ThemeMode.light => 'Claro (sol)',
+              ThemeMode.dark => 'Escuro',
+            }),
+            onTap: () => widget.aoTrocarTema(switch (widget.temaAtual) {
+              ThemeMode.system => ThemeMode.light,
+              ThemeMode.light => ThemeMode.dark,
+              ThemeMode.dark => ThemeMode.system,
+            }),
+          ),
+          ListTile(
+            leading: const Icon(Icons.school),
+            title: const Text('Tutorial'),
+            onTap: () => showDialog<void>(
+              context: context,
+              builder: (context) => AlertDialog(
+                title: const Text('Tutorial'),
+                content: const SingleChildScrollView(
+                  child: Text('1. Logradouro, número e tipo: salvou.\n'
+                      '2. Foto do talão ou do portão entra no registro.\n'
+                      '3. Para achar depois, busque pelo logradouro.\n'
+                      '4. Compartilhar manda texto e fotos pro WhatsApp.\n'
+                      '5. Faça cópia de segurança de vez em quando.'),
+                ),
+                actions: [
+                  TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: const Text('Fechar')),
+                ],
+              ),
+            ),
           ),
         ],
       ),
