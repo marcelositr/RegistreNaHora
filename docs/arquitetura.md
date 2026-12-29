@@ -1,16 +1,41 @@
 # Arquitetura
 
-## Stack (fechada em 2026-12-28)
+## Stack (fechada em 2026-12-28; revisada no mesmo dia)
 
-- Kotlin nativo + Jetpack Compose (Material 3), módulo único.
-- Room sobre SQLite cifrado (SQLCipher); anexos como arquivos cifrados
-  AES-256-GCM na área privada do app; Android Keystore; biometria opcional.
-- Câmera, galeria, vídeo e arquivos pelos seletores do Android;
-  GPS pelo LocationManager, sem Google Play Services.
-- Compartilhar por Intent nativo com FileProvider; backup em arquivo
-  único cifrado via seletor de arquivos do sistema.
-- Sem permissão de internet, Firebase, analytics ou anúncio.
-- Android mínimo 8.0 (API 26). Testes unitários e de tela.
+O produto é o **core + CLI**; a GUI é um cliente opcional dele.
+
+- **`librnh`** — core em **C++20** (POO, Clean Code, ver
+  `padroes-de-codigo.md`): regras, normalização de rua, busca,
+  criptografia, cópia de segurança e carga. Sem tela, sem Android.
+  Expõe interface C fina e estável (`rnh_criar_registro`, `rnh_buscar`,
+  `rnh_gerar_carga`...); exceção nunca atravessa essa fronteira.
+- **`rnh`** — CLI completa sobre o core: tudo que o app faz, no terminal
+  (`novo`, `buscar`, `listar`, `mostrar`, `tipos`, `copia`, `carga`).
+  O receptor do PC é a própria CLI (`rnh carga receber`).
+- **GUI Dart/Flutter** — Android e Linux com o mesmo código, Material 3,
+  chamando o core via FFI. Nenhuma regra de negócio na tela. O que é só
+  do Android (widget, compartilhar, câmera, biometria) fica numa parte
+  nativa pequena do app.
+- SQLite cifrado (SQLCipher) e anexos como arquivos cifrados AES-256-GCM
+  na área privada; biometria opcional destranca a chave no aparelho.
+- Sem conta, sem nuvem, sem analytics ou anúncio. Rede só local e só
+  quando a pessoa aciona o envio de carga (Android exige permissão de
+  rede mesmo para rede local).
+- Android mínimo 8.0 (API 26). Testes do core no Linux, sem celular.
+
+Motivo da revisão: manutenção por Marcelo e por eventual empresa
+parceira. C++20 é língua dele e de qualquer empresa; core independente
+de tela sobrevive a troca de GUI. C11 foi descartado pelo custo manual
+de memória/string/erro; Rust, pela manutenção por terceiros no Brasil.
+
+## Carga pela rede local
+
+O app gera uma **carga**: pacote cifrado com os registros do período,
+hash de integridade e identidade própria. Descobre o PC na rede local,
+pareia por código/QR, envia por canal cifrado, o PC confirma o
+recebimento e o app marca os registros como enviados. Só ida na v1,
+sem sincronização de volta, para não nascer conflito. O receptor usa o
+mesmo core, então o formato nunca diverge entre celular e PC.
 
 ## Dados
 
@@ -38,8 +63,8 @@ gentil quando acumular registro sem backup.
 
 ## Pós-quântico
 
-O RNH não usa criptografia de chave pública (sem TLS, sem conta, sem
-servidor): banco, anexos e backup são cifrados com **AES-256**, que segue
+Banco, anexos, backup e carga usam criptografia simétrica (sem conta,
+sem servidor): banco, anexos e backup são cifrados com **AES-256**, que segue
 aprovado nas suítes pós-quânticas (CNSA 2.0 mantém AES-256 e troca
 RSA/curvas por ML-KEM/ML-DSA). Computador quântico ameaça RSA/ECDH/ECDSA;
 contra AES-256, o ganho conhecido apenas reduz a margem, sem quebrar.

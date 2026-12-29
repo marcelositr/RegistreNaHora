@@ -4,7 +4,7 @@
 
 1. Capturar é sagrado: sem cadastro prévio, o sistema aprende com o uso.
 2. Dado é da pessoa: só no aparelho, sem conta, sem servidor,
-   sem permissão de internet.
+   sem nuvem; rede só local, só na carga acionada pela pessoa.
 3. Privado por construção: senha + criptografia real + código de recuperação.
 4. Rápido no aparelho fraco: Android 8.0+, lista em lotes, miniatura leve.
 5. Achar e mandar em dois toques.

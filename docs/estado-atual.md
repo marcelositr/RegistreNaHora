@@ -9,12 +9,15 @@ Atualizado em 2026-12-28.
 - Licença AGPL-3.0 aplicada. Segundo cérebro em `docs/` criado.
 - Protótipo descartável "Caderno de Campo" serviu para validar o fluxo;
   **não é o produto** e não deve ser compartilhado (dados pessoais).
-- Ainda **não há código do app**.
+- Ainda **não há código do produto**.
+- Stack revisada e fechada em 2026-12-28: core C++20 + CLI completa,
+  GUI Dart/Flutter opcional (Android + Linux), carga pela rede local
+  para o PC. Ver decisão 15 em `decisoes.md`.
 
 ## Próximo passo
 
-Fase 2 do plano: esqueleto Android (Kotlin + Compose, Material 3,
-navegação com menu hambúrguer, telas vazias navegáveis), com testes.
+Fase 2 do plano: core C++20 (`librnh`) com domínio, interface C e
+testes no Linux. CLI completa em seguida; GUI Flutter depois.
 
 ## Pendências de decisão
 

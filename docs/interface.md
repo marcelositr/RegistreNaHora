@@ -1,7 +1,7 @@
 # Interface
 
 Material Design 3 atual (M3 Expressive onde estável), seguindo a
-documentação oficial do Android/Compose.
+Material 3 no Flutter (Android e Linux).
 
 ## Nome
 

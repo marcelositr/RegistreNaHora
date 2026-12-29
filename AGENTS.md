@@ -15,8 +15,10 @@ leia nesta ordem:
 
 - Produto: livro de memória cifrado de quem trabalha na rua.
   Captura em segundos, busca em segundos, compartilhar em dois toques.
-- Só Android nativo (Kotlin + Compose), dados só no aparelho, sem conta,
-  sem servidor, **sem permissão de internet**, sem analytics/anúncio.
+- Produto = core C++20 (`librnh`) + CLI `rnh` completa; GUI Dart/Flutter
+  (Android + Linux) é cliente opcional, sem regra de negócio na tela.
+- Dados no aparelho, sem conta, sem nuvem, sem analytics/anúncio. Rede
+  só local e só no envio de carga acionado pela pessoa.
 - Captura sem cadastro prévio: o sistema aprende com o uso.
 - Tela de captura limpa; o resto mora no menu hambúrguer.
 - Segurança real: senha + criptografia + código de recuperação.

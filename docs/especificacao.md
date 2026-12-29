@@ -28,8 +28,8 @@ Não é sistema da empresa, não é relatório, não é rede social, não é nuv
 
 1. **Capturar é sagrado.** Se cadastrar antes de usar, a pessoa desiste.
    O sistema aprende com o uso; organização fina é depois, fora da rua.
-2. **Dado é da pessoa.** Só no aparelho, sem conta, sem servidor,
-   **sem permissão de internet**. O app não consegue vazar o que não alcança.
+2. **Dado é da pessoa.** No aparelho, sem conta, sem nuvem. Rede só
+   local e só quando a pessoa aciona o envio de carga para o PC.
 3. **Privado por construção.** Registro pode ter endereço, nome, telefone,
    foto do imóvel e talão de cobrança: senha ao abrir e criptografia de
    verdade, não senha de teatro.
@@ -49,8 +49,7 @@ Não é sistema da empresa, não é relatório, não é rede social, não é nuv
 
 ## 5. Telas e navegação
 
-Material Design 3 atual (M3 Expressive onde estável), documentação oficial
-do Android/Compose. **[decidido]**
+Material Design 3 atual no Flutter (Android e Linux). **[decidido]**
 
 - **Captura (tela principal, limpa):** rua, número, categorias em botões,
   descrição, anexos, salvar fixo ao alcance do polegar.
@@ -149,12 +148,14 @@ do Android/Compose. **[decidido]**
 
 ## 13. Tecnologia [decidido]
 
-- Kotlin nativo + Jetpack Compose (Material 3), módulo único.
-- Room + SQLite cifrado (SQLCipher); anexos AES-GCM; Android Keystore.
+- Core `librnh` em C++20 com interface C estável; CLI `rnh` completa
+  (produto funciona sem GUI); GUI Dart/Flutter opcional, Android + Linux.
+- SQLite cifrado (SQLCipher); anexos AES-256-GCM; biometria opcional.
 - Câmera/galeria/vídeo/arquivos pelos seletores do Android;
   GPS pelo sistema, sem Google Play Services.
-- Compartilhar por Intent nativo; backup via seletor de arquivos.
-- Android mínimo 8.0 (API 26). Testes unitários e de tela.
+- Compartilhar nativo; cópia de segurança em arquivo; carga cifrada
+  pela rede local para o PC (só ida na v1, receptor é a CLI).
+- Android mínimo 8.0 (API 26). Testes do core no Linux e de tela na GUI.
 - Licença AGPL-3.0; repositório privado por enquanto, abrir é decisão futura.
 
 ## 14. Fora da v1 (de propósito)

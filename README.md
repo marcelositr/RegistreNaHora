@@ -15,7 +15,7 @@ para o grupo em dois toques — sem explicar nada.
 - **Capturar é sagrado:** nada de cadastrar tudo antes de usar; o sistema
   aprende com o uso.
 - **Dado é da pessoa:** só no aparelho, sem conta, sem servidor e
-  **sem permissão de internet**.
+  **sem nuvem** (rede só local, na carga para o PC).
 - **Privado por construção:** senha ao abrir e criptografia de verdade,
   porque o registro pode ter endereço, nome, telefone, foto do imóvel e
   talão de cobrança.

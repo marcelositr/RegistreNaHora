@@ -31,15 +31,17 @@ Este documento é o contrato; código que viola isto não entra.
 - Tipos do domínio em vez de primitivo solto: `RegistroId`, `Endereco`,
   `TipoDeRegistro` — não `String` para tudo.
 - Dependências apontam para o domínio: UI e dados conhecem o domínio;
-  o domínio não conhece Android, Room nem Compose.
+  o domínio não conhece Android, Flutter nem banco.
 
-## Organização (módulo único, pacotes por camada)
+## Organização
 
-- `dominio/` — entidades, regras, casos de uso. Kotlin puro, testável sem Android.
-- `dados/` — Room/SQLCipher, arquivos cifrados, backup. Implementa as
-  interfaces que o domínio define.
-- `ui/` — Compose, telas, navegação, tema, widget. Sem regra de negócio.
-- `seguranca/` — senha, chaves, criptografia. Fronteira auditável e isolada.
+- `core/` — `librnh` em C++20: domínio, dados, segurança, carga.
+  Interface C fina e estável; exceção nunca atravessa a fronteira.
+  Subconjunto disciplinado: sem ponteiro cru dono de memória, sem
+  template esperto à toa, RAII para todo recurso.
+- `cli/` — `rnh`, cliente completo do core no terminal.
+- `app/` — GUI Dart/Flutter (Android + Linux). Sem regra de negócio.
+- `docs/` — segundo cérebro.
 
 Sem overengineering: nada de camada, padrão ou abstração que não pague
 o próprio peso num app deste tamanho.
@@ -48,7 +50,7 @@ o próprio peso num app deste tamanho.
 
 Código bem comentado **não** é comentário em toda linha. É:
 
-- **KDoc** em classe/função pública e em toda fronteira: o que faz,
+- **Doxygen** em classe/função pública do core (KDoc/DartDoc na GUI) e em toda fronteira: o que faz,
   contrato, o que pode falhar.
 - Comentário explica **porquê**: decisão, armadilha, regra do produto,
   motivo de segurança. Ex.: por que nome/telefone ficam fora do compartilhar.

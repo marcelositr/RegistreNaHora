@@ -1,21 +1,22 @@
 # Plano de ação
 
 - [x] 1. Base do repo: README, especificação, decisões, segundo cérebro.
-- [ ] 2. Esqueleto Android: Kotlin + Compose, Material 3, menu hambúrguer,
-      telas navegáveis, tema, testes de tela.
-- [ ] 3. Segurança: senha, código de recuperação, banco e anexos cifrados,
-      bloqueio automático configurável, biometria opcional.
-- [ ] 4. Primeiro uso: tutorial leve, área de trabalho, categorias iniciais.
-- [ ] 5. Captura: rua com autopreenchimento normalizado, número livre,
-      categorias ordenáveis, descrição, nome/telefone/bairro opcionais,
-      data/hora, GPS opcional, anexos (foto/print/vídeo curto/arquivo).
-- [ ] 6. Lista, busca, filtros, detalhe, histórico do endereço, lixeira.
-- [ ] 7. Compartilhar texto pronto + anexos (nome/telefone fora por padrão).
-- [ ] 8. Backup/restauração cifrado sem duplicar + lembrete de backup.
-- [ ] 9. Widget da tela inicial (atalhos sem dado sensível).
-- [ ] 10. Configurações, Sobre, espaço usado, status opcional.
-- [ ] 11. Testes completos, APK de teste, uso na rota real, correções.
-- [ ] 12. Decidir abertura do repositório e publicação.
+- [ ] 2. Core C++20 (`librnh`): domínio, interface C, testes no Linux.
+- [ ] 3. Segurança no core: senha, código de recuperação, banco e anexos
+      cifrados, bloqueio automático configurável.
+- [ ] 4. CLI `rnh` completa: novo, buscar, listar, mostrar, tipos, cópia.
+- [ ] 5. Captura e organização no core: rua com autopreenchimento
+      normalizado, número livre, tipos ordenáveis, descrição,
+      nome/telefone/bairro opcionais, data/hora, GPS opcional, anexos,
+      histórico do endereço, lixeira.
+- [ ] 6. Cópia de segurança/restauração cifrada sem duplicar + lembrete.
+- [ ] 7. Carga pela rede local: gerar, parear, enviar, receber no PC
+      (`rnh carga receber`), confirmação e marca de enviado.
+- [ ] 8. GUI Flutter (Android + Linux): Material 3, menu hambúrguer,
+      tema, primeiro uso/tutorial, compartilhar, widget, biometria.
+- [ ] 9. Configurações, Sobre, espaço usado, status opcional.
+- [ ] 10. Testes completos, APK de teste, uso na rota real, correções.
+- [ ] 11. Decidir abertura do repositório e publicação.
 
 Fora da v1: iOS, web, conta, nuvem, sincronização, relatório, áudio,
 OCR, mapa embutido, multiusuário, pago.
