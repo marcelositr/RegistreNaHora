@@ -192,3 +192,24 @@ regressão nas metas da seção 6 e revisão de ameaça da fase registrada.
 - Produto simples tem concorrente de sobra; o diferencial é encaixe
   no trabalho real, privacidade por construção e acabamento, não
   lista de funcionalidades.
+
+## 10. Sincronização online (futuro, fora da v1)
+
+É possível com segurança forte, mas não "sem problemas": online cria
+operador, custo, abuso e obrigação legal. O desenho aceitável é
+**relay cego com criptografia de ponta a ponta**: o servidor só guarda
+e repassa pacotes cifrados que não consegue ler; chaves ficam nos
+aparelhos pareados. Mesmo assim ele enxerga metadado (quem sincronizou,
+quando, quanto) e vira alvo.
+
+Na LGPD, quem decide o tratamento é controlador e quem trata em nome
+dele é operador; há dever de medidas de segurança, comunicação de
+incidente relevante à ANPD e aos titulares, direitos do titular,
+retenção e descarte. Criptografia reduz o dano de um vazamento, não
+apaga a obrigação. Antes de ligar qualquer online: base legal, política
+de privacidade, encarregado/DPO, plano de incidente, contratos com
+hospedagem e revisão jurídica. Alternativa preferida: relay
+auto-hospedável pela própria empresa, para o dado não sair da casa dela.
+
+Decisão atual: v1 sem online. Protocolo de sincronização nasce
+independente de transporte, para o relay entrar depois sem redesenho.
