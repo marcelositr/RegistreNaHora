@@ -188,11 +188,11 @@ std::pair<int,int> RedeLocal::conversar(int soquete, CanalTls& canal) {
     const PlanoDeSincronizacao plano = Sincronizacao::planejar(
         Sincronizacao::manifesto(repositorio_), manifestoDele);
     enviarQuadro(soquete, canal,
-        serializarDados(dadosParaEnviar(sessao, plano.enviar)));
+        serializarDados(dadosParaEnviar(plano.enviar)));
     const std::string recebido = receberQuadro(soquete, canal, resto);
     auto dados = desserializarDados(recebido);
     if (!dados) throw std::runtime_error("dados do outro lado quebrados");
-    aplicarRecebidos(sessao, *dados);
+    aplicarRecebidos(*dados);
     return { static_cast<int>(plano.enviar.size()),
              static_cast<int>(dados->registros.size()) };
 }
