@@ -155,29 +155,29 @@ int iniciar(const Opcoes& opcoes) {
 
 int novo(Sessao& sessao, const Opcoes& opcoes) {
     const std::string autor = lerArquivo(sessao.pasta / "nome.txt");
-    Registro::Novo dados;
-    dados.endereco = Endereco(
-        Rua{ exigir(opcoes, "rua") }, Numero{ exigir(opcoes, "numero") });
-    dados.tipo = exigir(opcoes, "tipo");
-    dados.descricao = opcoes.count("descricao") ? opcoes.at("descricao") : "";
-    dados.autor = autor.empty() ? "eu" : autor;
-    dados.aparelhoDeOrigem = "cli";
-    dados.criadoEm = agora();
-    if (opcoes.count("bairro")) {
-        dados.bairro = opcoes.at("bairro");
-    }
-    if (opcoes.count("nome")) {
-        dados.nome = opcoes.at("nome");
-    }
-    if (opcoes.count("telefone")) {
-        dados.telefone = opcoes.at("telefone");
-    }
+    auto opcional = [&opcoes](const char* nome) -> std::optional<std::string> {
+        return opcoes.count(nome) ? std::optional<std::string>(opcoes.at(nome))
+                                  : std::nullopt;
+    };
+    const std::string tipo = exigir(opcoes, "tipo");
+    Registro::Novo dados{
+        .endereco = Endereco(
+            Rua{ exigir(opcoes, "rua") }, Numero{ exigir(opcoes, "numero") }),
+        .tipo = tipo,
+        .descricao = opcoes.count("descricao") ? opcoes.at("descricao") : "",
+        .autor = autor.empty() ? "eu" : autor,
+        .aparelhoDeOrigem = "cli",
+        .criadoEm = agora(),
+        .bairro = opcional("bairro"),
+        .nome = opcional("nome"),
+        .telefone = opcional("telefone"),
+    };
     auto registro = Registro::criar(dados);
     sessao.repositorio.salvar(registro);
 
     // Tipo novo nasce na hora, sem cadastro prévio.
     CatalogoDeTipos tipos = sessao.repositorio.carregarTipos();
-    if (tipos.adicionar(dados.tipo)) {
+    if (tipos.adicionar(tipo)) {
         sessao.repositorio.salvarTipos(tipos);
     }
 
