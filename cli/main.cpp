@@ -356,8 +356,9 @@ void enviarTudo(int soquete, const std::vector<std::uint8_t>& bytes) {
 // Bombeia socket <-> TLS até o handshake fechar.
 void bombear(int soquete, CanalTls& canal) {
     while (!canal.handshakeConcluido()) {
+        const bool pronto = canal.avancarHandshake();
         enviarTudo(soquete, canal.bytesParaEnviar());
-        if (canal.avancarHandshake()) break;
+        if (pronto) break;
         pollfd pfd{ soquete, POLLIN, 0 };
         if (::poll(&pfd, 1, 30000) <= 0) {
             throw std::runtime_error("tempo esgotado no pareamento");
