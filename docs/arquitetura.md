@@ -30,12 +30,23 @@ de memória/string/erro; Rust, pela manutenção por terceiros no Brasil.
 
 ## Carga pela rede local
 
-O app gera uma **carga**: pacote cifrado com os registros do período,
-hash de integridade e identidade própria. Descobre o PC na rede local,
-pareia por código/QR, envia por canal cifrado, o PC confirma o
-recebimento e o app marca os registros como enviados. Só ida na v1,
-sem sincronização de volta, para não nascer conflito. O receptor usa o
-mesmo core, então o formato nunca diverge entre celular e PC.
+Pareamento simples, ideia de Marcelo: o pacote Linux mostra um **QR
+code na tela** e a pessoa escaneia com o celular. O QR não carrega
+dado pessoal; carrega endereço/porta na rede local, impressão digital
+da chave pública do PC, código de pareamento de uso único com validade
+curta e versão do protocolo. O celular conecta, os dois lados trocam
+chaves e confirmam um código curto na tela; a partir daí ficam
+pareados e sincronizam sem escanear de novo. Revogar um aparelho
+pareado é um toque, dos dois lados.
+
+A **carga** é o pacote cifrado com os registros do período, hash de
+integridade e identidade própria. O PC confirma o recebimento e o app
+marca os registros como enviados. Sincronização é incremental: manifesto
+com id e hash de cada registro, só viaja o que mudou, em pedaços
+retomáveis e sem duplicar. Edição dos dois lados gera conflito
+explícito para a pessoa decidir, nunca sobrescrita silenciosa;
+exclusão viaja como marca de lixeira, não como sumiço. O receptor usa
+o mesmo core, então o formato nunca diverge entre celular e PC.
 
 ## Dados
 

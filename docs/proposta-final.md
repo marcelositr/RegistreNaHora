@@ -79,8 +79,12 @@ hostil durante a carga, arquivo de cópia vazado.
 - Nome e telefone fora do texto compartilhado por padrão; só entram se
   a pessoa marcar na hora.
 - Widget sem dado sensível: só atalho e contagem do dia.
-- Carga cifrada, com hash de integridade, pareamento por código/QR e
-  confirmação de recebimento; só ida na v1.
+- Pareamento por QR code mostrado no PC e escaneado pelo celular:
+  QR só com endereço local, impressão digital da chave do PC e código
+  de uso único com validade curta; confirmação mútua na tela e
+  revogação em um toque. Carga cifrada com hash de integridade e
+  confirmação de recebimento; sincronização incremental por manifesto,
+  retomável, sem duplicar e com conflito explícito, nunca silencioso.
 - Cópia de segurança em arquivo único cifrado pela senha; restaurar
   mescla sem duplicar; substituir tudo só com confirmação explícita.
 - Nenhuma telemetria, analytics ou anúncio. Log local sem dado pessoal,
@@ -168,7 +172,7 @@ não acidente.
 3. CLI completa sobre o core.
 4. Captura e organização no core; foto/print antes de vídeo/arquivo.
 5. Cópia de segurança e restauração sem duplicar.
-6. Carga pela rede local com pareamento e confirmação.
+6. Pareamento por QR e carga/sincronização pela rede local.
 7. GUI Flutter Android + Linux, widget, compartilhar, tutorial.
 8. Endurecimento: red team, fuzzing, acessibilidade, desempenho em
    aparelho fraco, uso na rota real, correções.
