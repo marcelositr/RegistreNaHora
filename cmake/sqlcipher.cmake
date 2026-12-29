@@ -16,20 +16,49 @@ set(RNH_SQLCIPHER_SHA256
 
 set(RNH_DEPS_PREFIX ${CMAKE_BINARY_DIR}/deps)
 
+# No Android, OpenSSL e SQLCipher compilam cruzado com o NDK para
+# armeabi-v7a (aparelho de rota real: Galaxy A01, Android 12).
+# ANDROID_NDK_HOME aponta para o NDK r28c instalado.
+if(ANDROID)
+    set(RNH_NDK_BIN $ENV{ANDROID_NDK_HOME}/toolchains/llvm/prebuilt/linux-x86_64/bin)
+    set(RNH_OPENSSL_CONFIGURE
+        ${CMAKE_COMMAND} -E env
+        ANDROID_NDK_ROOT=$ENV{ANDROID_NDK_HOME}
+        PATH=${RNH_NDK_BIN}:$ENV{PATH}
+        <SOURCE_DIR>/Configure android-arm
+        -D__ANDROID_API__=26
+        --prefix=${RNH_DEPS_PREFIX}/openssl
+        --openssldir=${RNH_DEPS_PREFIX}/openssl/ssl
+        no-shared no-tests no-module)
+    set(RNH_SQLCIPHER_ENV
+        "CC=${RNH_NDK_BIN}/armv7a-linux-androideabi26-clang"
+        "AR=${RNH_NDK_BIN}/llvm-ar"
+        "RANLIB=${RNH_NDK_BIN}/llvm-ranlib"
+        "LDFLAGS=${RNH_DEPS_PREFIX}/openssl/lib/libcrypto.a -ldl -lm")
+    set(RNH_SQLCIPHER_HOST --host=arm-linux-androideabi)
+    set(RNH_CRYPTO_LIB ${RNH_DEPS_PREFIX}/openssl/lib/libcrypto.a)
+else()
+    set(RNH_OPENSSL_CONFIGURE
+        <SOURCE_DIR>/config
+        --prefix=${RNH_DEPS_PREFIX}/openssl
+        --openssldir=${RNH_DEPS_PREFIX}/openssl/ssl
+        no-shared no-tests no-module)
+    set(RNH_SQLCIPHER_ENV
+        "LDFLAGS=${RNH_DEPS_PREFIX}/openssl/lib64/libcrypto.a -ldl -lpthread -lm")
+    set(RNH_SQLCIPHER_HOST "")
+    set(RNH_CRYPTO_LIB ${RNH_DEPS_PREFIX}/openssl/lib64/libcrypto.a)
+endif()
+
 # OpenSSL estático, sem módulos e sem testes: só libcrypto interessa
 # ao SQLCipher nesta prova; libssl entra quando o TLS chegar.
 ExternalProject_Add(rnh_openssl
     URL ${RNH_OPENSSL_URL}
     URL_HASH SHA256=${RNH_OPENSSL_SHA256}
     PREFIX ${RNH_DEPS_PREFIX}/openssl-build
-    CONFIGURE_COMMAND
-        <SOURCE_DIR>/config
-        --prefix=${RNH_DEPS_PREFIX}/openssl
-        --openssldir=${RNH_DEPS_PREFIX}/openssl/ssl
-        no-shared no-tests no-module
+    CONFIGURE_COMMAND ${RNH_OPENSSL_CONFIGURE}
     BUILD_COMMAND make -j2 build_libs
     INSTALL_COMMAND make install_dev
-    BUILD_BYPRODUCTS ${RNH_DEPS_PREFIX}/openssl/lib64/libcrypto.a
+    BUILD_BYPRODUCTS ${RNH_CRYPTO_LIB}
     BUILD_IN_SOURCE 1)
 
 # Defines obrigatórios da documentação oficial do SQLCipher:
@@ -44,8 +73,9 @@ ExternalProject_Add(rnh_sqlcipher
     CONFIGURE_COMMAND
         ${CMAKE_COMMAND} -E env
         "CFLAGS=-DSQLITE_HAS_CODEC -DSQLITE_TEMP_STORE=2 -DSQLITE_THREADSAFE=1 -DSQLITE_EXTRA_INIT=sqlcipher_extra_init -DSQLITE_EXTRA_INIT_MUTEXED=sqlcipher_extra_init -DSQLITE_EXTRA_SHUTDOWN=sqlcipher_extra_shutdown -I${RNH_DEPS_PREFIX}/openssl/include"
-        "LDFLAGS=${RNH_DEPS_PREFIX}/openssl/lib64/libcrypto.a -ldl -lpthread -lm"
+        ${RNH_SQLCIPHER_ENV}
         <SOURCE_DIR>/configure
+        ${RNH_SQLCIPHER_HOST}
         --prefix=${RNH_DEPS_PREFIX}/sqlcipher
         --disable-shared
         --disable-tcl
@@ -68,6 +98,6 @@ add_dependencies(rnh_sqlcipher_lib rnh_sqlcipher)
 
 add_library(rnh_crypto_lib STATIC IMPORTED GLOBAL)
 set_target_properties(rnh_crypto_lib PROPERTIES
-    IMPORTED_LOCATION ${RNH_DEPS_PREFIX}/openssl/lib64/libcrypto.a
+    IMPORTED_LOCATION ${RNH_CRYPTO_LIB}
     INTERFACE_INCLUDE_DIRECTORIES ${RNH_DEPS_PREFIX}/openssl/include)
 add_dependencies(rnh_crypto_lib rnh_openssl)
