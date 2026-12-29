@@ -30,12 +30,13 @@ Atualizado em 2026-12-29.
     memória), busca normalizada em lotes, autopreenchimento de rua,
     histórico do endereço, lixeira de 30 dias, anexos com limites e
     texto de compartilhar.
-  - Item 7, segurança, primeira fatia verde na branch
-    `fase-07-seguranca` em 2026-12-29 (18/18): cofre com chave
-    aleatória embrulhada por senha e código de recuperação via
-    Argon2id do OpenSSL (19 MiB/t=2/p=1) + AES-256-GCM, troca de
-    senha sem recifrar e anexo cifrado com a chave do cofre.
-    Falta ligar o banco SQLCipher ao repositório e o bloqueio.
+  - Item 7, segurança, fechado na branch `fase-07-seguranca` em
+    2026-12-29 (19/19): cofre com chave aleatória embrulhada por
+    senha e código de recuperação via Argon2id do OpenSSL
+    (19 MiB/t=2/p=1) + AES-256-GCM, troca de senha sem recifrar,
+    repositório de registros/anexos/tipos sobre SQLCipher com a
+    chave do cofre, anexo cifrado, bloqueio por inatividade
+    (5 min padrão) e espera crescente nas tentativas.
 
 ## Ambientes de validação
 
@@ -49,10 +50,9 @@ Atualizado em 2026-12-29.
 
 ## Próximo passo
 
-Terminar o item 7 na branch `fase-07-seguranca`: repositório de
-registros sobre SQLCipher com a chave do cofre e bloqueio
-configurável. Depois item 8, cópia de segurança/restauração.
-Dado real só depois dos itens 7 e 8 testados.
+Merge da branch `fase-07-seguranca` na `main` com aprovação de
+Marcelo. Depois item 8, cópia de segurança/restauração cifrada sem
+duplicar. Dado real só depois do item 8 testado.
 
 ## Pendências de decisão
 
