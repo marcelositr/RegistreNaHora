@@ -25,3 +25,18 @@ endif()
 
 include(Catch)
 catch_discover_tests(rnh_core_tests)
+
+if(RNH_COM_SQLCIPHER)
+    include(${CMAKE_SOURCE_DIR}/cmake/sqlcipher.cmake)
+    find_package(Threads REQUIRED)
+
+    add_executable(rnh_sqlcipher_tests test_sqlcipher.cpp)
+    target_link_libraries(rnh_sqlcipher_tests
+        PRIVATE
+            rnh_sqlcipher_lib
+            rnh_crypto_lib
+            Catch2::Catch2WithMain
+            ${CMAKE_DL_LIBS}
+            Threads::Threads)
+    add_test(NAME sqlcipher_prova COMMAND rnh_sqlcipher_tests)
+endif()
