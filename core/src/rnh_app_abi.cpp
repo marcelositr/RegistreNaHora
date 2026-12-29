@@ -115,6 +115,25 @@ void* rnh_abrir(const char* pasta, const char* senha) {
     }
 }
 
+void* rnh_abrir_com_codigo(
+    const char* pasta, const char* codigo, const char* nova_senha) {
+    try {
+        const fs::path destino = campo(pasta);
+        const std::string arquivo = lerArquivo(destino / "cofre.txt");
+        auto novoArquivo = Cofre::redefinirSenhaComCodigo(
+            arquivo, campo(codigo), campo(nova_senha));
+        if (!novoArquivo) {
+            return nullptr;
+        }
+        gravarArquivo(destino / "cofre.txt",
+            Bytes(novoArquivo->begin(), novoArquivo->end()));
+        auto chave = Cofre::destrancarComSenha(*novoArquivo, campo(nova_senha));
+        return new App(destino, *chave, campo(nova_senha));
+    } catch (...) {
+        return nullptr;
+    }
+}
+
 void rnh_fechar(void* app) { delete static_cast<App*>(app); }
 
 void rnh_liberar_texto(char* texto) { std::free(texto); }
@@ -160,6 +179,10 @@ int rnh_novo(void* app,
             .bairro = campoOpcional(bairro),
             .nome = campoOpcional(nome),
             .telefone = campoOpcional(telefone),
+            .coordenada = (latitude != 0.0 || longitude != 0.0)
+                              ? std::optional<Coordenada>(
+                                    Coordenada{ latitude, longitude })
+                              : std::nullopt,
         });
         sessao->repositorio.salvar(registro);
         CatalogoDeTipos tipos = sessao->repositorio.carregarTipos();
@@ -167,23 +190,31 @@ int rnh_novo(void* app,
             tipos.adicionar(campo(tipo));
             sessao->repositorio.salvarTipos(tipos);
         }
-        if (caminho_da_foto && caminho_da_foto[0] != '\0') {
-            const fs::path foto = caminho_da_foto;
-            const std::string conteudo = lerArquivo(foto);
-            if (!conteudo.empty()) {
-                auto anexo = Anexo::criar(Anexo::Novo{
-                    .registroId = registro.id(),
-                    .nomeDoArquivo = foto.filename().string(),
-                    .tipoMime = "image/jpeg",
-                    .tamanhoEmBytes = conteudo.size(),
-                    .criadoEm = registro.criadoEm(),
-                });
-                sessao->repositorio.salvar(anexo);
-                gravarArquivo(
-                    sessao->pasta / "anexos" / (anexo.id() + ".cifrado"),
-                    cifrarComChaveDoCofre(sessao->chave,
-                        Bytes(conteudo.begin(), conteudo.end())));
+        std::string restantes = campo(caminhos_das_fotos);
+        while (!restantes.empty()) {
+            const std::size_t quebra = restantes.find('\n');
+            const std::string caminho = restantes.substr(0, quebra);
+            restantes =
+                quebra == std::string::npos ? "" : restantes.substr(quebra + 1);
+            if (caminho.empty()) {
+                continue;
             }
+            const fs::path foto = caminho;
+            const std::string conteudo = lerArquivo(foto);
+            if (conteudo.empty()) {
+                continue;
+            }
+            auto anexo = Anexo::criar(Anexo::Novo{
+                .registroId = registro.id(),
+                .nomeDoArquivo = foto.filename().string(),
+                .tipoMime = "image/jpeg",
+                .tamanhoEmBytes = conteudo.size(),
+                .criadoEm = registro.criadoEm(),
+            });
+            sessao->repositorio.salvar(anexo);
+            gravarArquivo(sessao->pasta / "anexos" / (anexo.id() + ".cifrado"),
+                cifrarComChaveDoCofre(
+                    sessao->chave, Bytes(conteudo.begin(), conteudo.end())));
         }
         return 0;
     } catch (...) {
@@ -217,6 +248,35 @@ char* rnh_mostrar(void* app, const char* id) {
         texto += "Foto: " + anexo.nomeDoArquivo() + "\n";
     }
     return duplicar(texto);
+}
+
+char* rnh_anexos(void* app, const char* registro_id) {
+    auto* sessao = static_cast<App*>(app);
+    std::string texto;
+    for (const Anexo& anexo :
+        sessao->repositorio.doRegistro(campo(registro_id))) {
+        texto += anexo.id() + "\t" + anexo.nomeDoArquivo() + "\n";
+    }
+    return duplicar(texto);
+}
+
+// Decifra o anexo para um arquivo temporário que a tela pode mostrar
+// e compartilhar. Quem chama apaga depois.
+int rnh_exportar_anexo(void* app, const char* anexo_id, const char* destino) {
+    try {
+        auto* sessao = static_cast<App*>(app);
+        const std::string cifrado = lerArquivo(
+            sessao->pasta / "anexos" / (campo(anexo_id) + ".cifrado"));
+        auto conteudo = decifrarComChaveDoCofre(
+            sessao->chave, Bytes(cifrado.begin(), cifrado.end()));
+        if (!conteudo) {
+            return 1;
+        }
+        gravarArquivo(campo(destino), *conteudo);
+        return 0;
+    } catch (...) {
+        return 1;
+    }
 }
 
 int rnh_copia_criar(void* app, const char* caminho) {

@@ -290,7 +290,7 @@ std::vector<std::string> RepositorioSqlCipher::sugerirRuas(
     const std::string& prefixo, std::size_t limite) const {
     Comando comando = preparar(banco_,
         "SELECT rua, COUNT(*) AS vezes, MAX(criado_em) AS ultimo FROM registros"
-        " WHERE lixeira_em IS NULL AND rua_norm LIKE ?1 || '%'"
+        " WHERE lixeira_em IS NULL AND rua_norm LIKE '%' || ?1 || '%'"
         " GROUP BY rua_norm ORDER BY vezes DESC, ultimo DESC LIMIT ?2");
     ligarTexto(comando.get(), 1, normalizar(prefixo));
     sqlite3_bind_int64(comando.get(), 2, static_cast<sqlite3_int64>(limite));

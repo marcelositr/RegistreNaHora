@@ -5,6 +5,7 @@ import 'dart:io';
 // hide Size: o Size da tela colide com o Size do dart:ffi.
 import 'package:flutter/material.dart' hide Size;
 import 'package:flutter/services.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -93,6 +94,13 @@ class _PortaDeEntradaState extends State<PortaDeEntrada> {
       return TelaDeBloqueio(
         aoDestrancar: (senha) {
           if (_core.abrir(_pasta!, senha)) {
+            setState(() {});
+            return true;
+          }
+          return false;
+        },
+        aoDestrancarComCodigo: (codigo, novaSenha) {
+          if (_core.abrirComCodigo(_pasta!, codigo, novaSenha)) {
             setState(() {});
             return true;
           }
@@ -269,9 +277,13 @@ class _TelaDePrimeiroUsoState extends State<TelaDePrimeiroUso> {
 }
 
 class TelaDeBloqueio extends StatefulWidget {
-  const TelaDeBloqueio({super.key, required this.aoDestrancar});
+  const TelaDeBloqueio(
+      {super.key,
+      required this.aoDestrancar,
+      required this.aoDestrancarComCodigo});
 
   final bool Function(String) aoDestrancar;
+  final bool Function(String, String) aoDestrancarComCodigo;
 
   @override
   State<TelaDeBloqueio> createState() => _TelaDeBloqueioState();
@@ -279,10 +291,41 @@ class TelaDeBloqueio extends StatefulWidget {
 
 class _TelaDeBloqueioState extends State<TelaDeBloqueio> {
   final _senha = TextEditingController();
+  final _codigo = TextEditingController();
+  final _novaSenha = TextEditingController();
+  final _confirmarNova = TextEditingController();
   bool _errada = false;
   bool _mostrarSenha = false;
+  int _errosDeSenha = 0;
+  int _errosDeCodigo = 0;
+  bool _soCodigo = false;
 
-  void _tentar() => setState(() => _errada = !widget.aoDestrancar(_senha.text));
+  void _tentar() {
+    if (widget.aoDestrancar(_senha.text)) return;
+    setState(() {
+      _errada = true;
+      _errosDeSenha++;
+    });
+  }
+
+  void _tentarCodigo() {
+    if (_novaSenha.text.length < 4 || _novaSenha.text != _confirmarNova.text) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Nova senha de pelo menos 4 letras, repetida igual.')));
+      return;
+    }
+    if (widget.aoDestrancarComCodigo(_codigo.text.trim(), _novaSenha.text)) {
+      return;
+    }
+    setState(() {
+      _errosDeCodigo++;
+      if (_errosDeCodigo >= 2) _soCodigo = true;
+    });
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(_soCodigo
+            ? 'Código errado de novo. Agora só o código de recuperação abre.'
+            : 'Código errado. Confere e tenta mais uma vez.')));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -315,8 +358,43 @@ class _TelaDeBloqueioState extends State<TelaDeBloqueio> {
                 ),
               ),
             ),
+            if (_errosDeSenha > 0 && !_soCodigo)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                    'Senha errada $_errosDeSenha vez(es). '
+                    '${_errosDeSenha >= 3 ? 'Use o código de recuperação abaixo.' : 'Na terceira, o código de recuperação aparece.'}',
+                    textAlign: TextAlign.center),
+              ),
             const SizedBox(height: 16),
-            FilledButton(onPressed: _tentar, child: const Text('Abrir')),
+            if (!_soCodigo)
+              FilledButton(onPressed: _tentar, child: const Text('Abrir')),
+            if (_errosDeSenha >= 3 || _soCodigo) ...[
+              const SizedBox(height: 24),
+              const Divider(),
+              const Text('Entrar com o código de recuperação',
+                  textAlign: TextAlign.center),
+              TextField(
+                controller: _codigo,
+                decoration: const InputDecoration(
+                    labelText: 'Código de recuperação'),
+              ),
+              TextField(
+                controller: _novaSenha,
+                obscureText: !_mostrarSenha,
+                decoration: const InputDecoration(labelText: 'Nova senha'),
+              ),
+              TextField(
+                controller: _confirmarNova,
+                obscureText: !_mostrarSenha,
+                decoration:
+                    const InputDecoration(labelText: 'Repita a nova senha'),
+              ),
+              const SizedBox(height: 12),
+              FilledButton(
+                  onPressed: _tentarCodigo,
+                  child: const Text('Redefinir senha e abrir')),
+            ],
           ],
         ),
       ),
@@ -506,7 +584,9 @@ class _TelaDeCapturaState extends State<TelaDeCaptura> {
   final _nome = TextEditingController();
   final _telefone = TextEditingController();
   String? _tipo;
-  String _foto = '';
+  final List<String> _fotos = [];
+  double _latitude = 0;
+  double _longitude = 0;
   List<String> _sugestoes = [];
 
   @override
@@ -559,14 +639,14 @@ class _TelaDeCapturaState extends State<TelaDeCaptura> {
             Expanded(
               child: OutlinedButton.icon(
                 icon: const Icon(Icons.photo_camera),
-                label: Text(_foto.isEmpty ? 'Foto' : 'Foto pronta ✓'),
+                label: Text('Foto (${_fotos.length})'),
                 onPressed: () async {
                   try {
                     final imagem = await ImagePicker().pickImage(
                         source: ImageSource.camera,
                         maxWidth: 1600,
                         imageQuality: 80);
-                    if (imagem != null) setState(() => _foto = imagem.path);
+                    if (imagem != null) setState(() => _fotos.add(imagem.path));
                   } catch (_) {
                     if (mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
@@ -588,7 +668,7 @@ class _TelaDeCapturaState extends State<TelaDeCaptura> {
                         source: ImageSource.gallery,
                         maxWidth: 1600,
                         imageQuality: 80);
-                    if (imagem != null) setState(() => _foto = imagem.path);
+                    if (imagem != null) setState(() => _fotos.add(imagem.path));
                   } catch (_) {
                     if (mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
@@ -601,6 +681,44 @@ class _TelaDeCapturaState extends State<TelaDeCaptura> {
             ),
           ],
         ),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          icon: const Icon(Icons.my_location),
+          label: Text(_latitude == 0 && _longitude == 0
+              ? 'Marcar GPS'
+              : 'GPS ✓ ${_latitude.toStringAsFixed(5)}, '
+                  '${_longitude.toStringAsFixed(5)}'),
+          onPressed: () async {
+            var permissao = await Geolocator.checkPermission();
+            if (permissao == LocationPermission.denied) {
+              permissao = await Geolocator.requestPermission();
+            }
+            if (permissao == LocationPermission.denied ||
+                permissao == LocationPermission.deniedForever) {
+              if (mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                    content: Text('Sem permissão de localização.')));
+              }
+              return;
+            }
+            final posicao = await Geolocator.getCurrentPosition();
+            setState(() {
+              _latitude = posicao.latitude;
+              _longitude = posicao.longitude;
+            });
+          },
+        ),
+        if (_fotos.isNotEmpty)
+          Wrap(
+            spacing: 8,
+            children: [
+              for (var i = 0; i < _fotos.length; i++)
+                Chip(
+                  label: Text('Foto ${i + 1}'),
+                  onDeleted: () => setState(() => _fotos.removeAt(i)),
+                ),
+            ],
+          ),
         ExpansionTile(
           title: const Text('Mais detalhes'),
           children: [
@@ -636,15 +754,30 @@ class _TelaDeCapturaState extends State<TelaDeCaptura> {
           const SnackBar(content: Text('Logradouro, número e tipo são o mínimo.')));
       return;
     }
-    final ok = widget.core.novo(_rua.text.trim(), _numero.text.trim(), _tipo!,
-        _descricao.text, _bairro.text, _nome.text, _telefone.text, _foto);
+    final ok = widget.core.novo(
+        _rua.text.trim(),
+        _numero.text.trim(),
+        _tipo!,
+        _descricao.text,
+        _bairro.text,
+        _nome.text,
+        _telefone.text,
+        _fotos,
+        _latitude,
+        _longitude);
     ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(ok ? 'Registrado ✓' : 'Não salvou.')));
     if (ok) {
       setState(() {
+        _rua.clear();
         _numero.clear();
         _descricao.clear();
-        _foto = '';
+        _bairro.clear();
+        _nome.clear();
+        _telefone.clear();
+        _fotos.clear();
+        _latitude = 0;
+        _longitude = 0;
         _sugestoes = [];
       });
     }
@@ -695,13 +828,60 @@ class _TelaDeRegistrosState extends State<TelaDeRegistros> {
     );
   }
 
+  Future<List<String>> _exportarAnexos(String id) async {
+    final temporaria = await getTemporaryDirectory();
+    final caminhos = <String>[];
+    for (final anexo in widget.core.anexos(id)) {
+      final destino = '${temporaria.path}/${anexo[1]}';
+      if (widget.core.exportarAnexo(anexo[0], destino)) {
+        caminhos.add(destino);
+      }
+    }
+    return caminhos;
+  }
+
   void _detalhe(BuildContext context, String id) {
     final texto = widget.core.mostrar(id);
+    final anexos = widget.core.anexos(id);
     showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Registro'),
-        content: SingleChildScrollView(child: SelectableText(texto)),
+        content: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SelectableText(texto),
+              if (anexos.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Text('Fotos e arquivos (${anexos.length})',
+                    style: Theme.of(context).textTheme.titleSmall),
+                for (final anexo in anexos)
+                  ListTile(
+                    dense: true,
+                    leading: const Icon(Icons.image),
+                    title: Text(anexo[1]),
+                    trailing: const Icon(Icons.visibility),
+                    onTap: () async {
+                      final caminhos = await _exportarAnexos(id);
+                      final caminho = caminhos.firstWhere(
+                          (c) => c.endsWith(anexo[1]),
+                          orElse: () => '');
+                      if (caminho.isEmpty || !context.mounted) return;
+                      showDialog<void>(
+                        context: context,
+                        builder: (context) => Dialog(
+                          child: InteractiveViewer(
+                              child: Image.file(File(caminho))),
+                        ),
+                      );
+                    },
+                  ),
+              ],
+            ],
+          ),
+        ),
         actions: [
           TextButton(
             onPressed: () {
@@ -713,7 +893,11 @@ class _TelaDeRegistrosState extends State<TelaDeRegistros> {
           FilledButton(
             onPressed: () async {
               Navigator.pop(context);
-              await SharePlus.instance.share(ShareParams(text: texto));
+              final caminhos = await _exportarAnexos(id);
+              await SharePlus.instance.share(ShareParams(
+                text: texto,
+                files: caminhos.map((c) => XFile(c)).toList(),
+              ));
             },
             child: const Text('Compartilhar'),
           ),

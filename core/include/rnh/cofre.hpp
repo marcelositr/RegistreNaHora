@@ -34,6 +34,12 @@ public:
         const std::string& arquivo, const std::string& codigo);
 
     // Devolve o arquivo novo, ou nada se a senha atual não destranca.
+    // Código certo redefine a senha esquecida, sem recifrar nada.
+    [[nodiscard]] static std::optional<std::string> redefinirSenhaComCodigo(
+        const std::string& arquivo,
+        const std::string& codigo,
+        const std::string& novaSenha);
+
     [[nodiscard]] static std::optional<std::string> trocarSenha(
         const std::string& arquivo,
         const std::string& senhaAtual,
