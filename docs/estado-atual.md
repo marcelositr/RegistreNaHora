@@ -90,13 +90,15 @@ Atualizado em 2026-12-30.
   cima, então a migração é desinstalar, instalar o assinado, criar
   o cofre com a mesma senha e restaurar a cópia escolhendo o
   arquivo `.rnh` no seletor (a pasta privada some ao desinstalar).
-  APK restrito a `armeabi-v7a`, a única ABI do core hoje. Falta
-  validar a migração no A01 e aprovar o merge.
+  APK restrito a `armeabi-v7a`, a única ABI do core hoje.
+  Validado no A01 em 2026-12-30: Marcelo desinstalou o 1.0.0
+  antigo por decisão dele, instalou o 0.9.0 assinado, criou o
+  cofre e testou captura/reabertura. Falta aprovar o merge.
 
 ## Próximo passo
 
-Keystore e APK assinado 0.9.0 validados no A01; depois
-endurecimento (revisão de segurança, desempenho no A01, avisos do
+Merge da fase 17 com aprovação de Marcelo; depois endurecimento
+(revisão de segurança, desempenho no A01, avisos do
 `flutter analyze`) e uso real na rota alimentando ajustes. Prova
 Windows do item 3 quando houver máquina com Visual Studio.
 Biometria aguarda aparelho com sensor para teste real.
