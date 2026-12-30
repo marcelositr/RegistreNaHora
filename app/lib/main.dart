@@ -32,7 +32,7 @@ class _RnhAppState extends State<RnhApp> {
     // Contraste forte para sol a pino: nada de cinza clarinho.
     ThemeData tema(Brightness brilho) {
       final cores = ColorScheme.fromSeed(
-          seedColor: const Color(0xFF0D5C2E), brightness: brilho);
+          seedColor: const Color(0xFF086CD6), brightness: brilho);
       // Um tema só para o app inteiro: campo, botão, chip, diálogo e
       // lista nascem daqui. Tela nenhuma inventa tamanho próprio.
       return ThemeData(
@@ -662,7 +662,9 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
                         'neste aparelho e só saem quando você compartilha ou '
                         'faz cópia de segurança.\n\n'
                         'Licença AGPL-3.0\n'
-                        'github.com/marcelositr/RegistreNaHora');
+                        'github.com/marcelositr/RegistreNaHora\n\n'
+                        'Ícone: Papirus Icon Theme (GPL-3.0), '
+                        'github.com/PapirusDevelopmentTeam/papirus-icon-theme');
               },
             ),
           ],
