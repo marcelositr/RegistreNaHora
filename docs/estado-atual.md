@@ -1,6 +1,6 @@
 # Estado atual
 
-Atualizado em 2026-12-29.
+Atualizado em 2026-12-30.
 
 ## Onde estamos
 
@@ -82,11 +82,13 @@ Atualizado em 2026-12-29.
   Standard Notes do Papirus com crédito na tela Sobre (decisão 23).
 - Release assinada preparada na branch `fase-17-release-assinada`
   (decisão 24): versão 0.9.0+1, assinatura de release lida de
-  `app/android/key.properties` fora do repositório; sem o arquivo,
-  build de release falha com mensagem clara. Falta Marcelo gerar o
-  keystore, buildar o APK `android-arm`, instalar no A01 (com cópia
-  de segurança antes, pois a troca de assinatura pode impedir
-  instalar por cima) e aprovar o merge.
+  `app/android/key.properties`; o arquivo real e o keystore ficam
+  fora da árvore do repositório, e no projeto só há o link simbólico
+  ignorado pelo Git. Sem o arquivo, build de release falha com
+  mensagem clara. Keystore já gerado por Marcelo; falta buildar o
+  core no preset `android-release`, gerar o APK `android-arm`,
+  instalar no A01 (com cópia de segurança antes, pois a troca de
+  assinatura pode impedir instalar por cima) e aprovar o merge.
 
 ## Próximo passo
 
