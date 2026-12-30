@@ -7,8 +7,9 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// Assinatura de release (decisão 24): a chave vive fora do repositório,
-// em app/android/key.properties + arquivo .jks, ambos no .gitignore.
+// Assinatura de release (decisão 24): o key.properties real e o .jks
+// vivem em diretório privado fora da árvore do repositório; aqui só
+// há um link simbólico app/android/key.properties, ignorado pelo Git.
 // Sem key.properties, build de release falha com mensagem clara em vez
 // de assinar com a chave debug em silêncio; build debug não é afetado.
 val keystorePropertiesFile = rootProject.file("key.properties")
@@ -46,6 +47,13 @@ android {
         // Versão vem do pubspec.yaml (versionName/versionCode).
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // O core nativo hoje só é compilado para armeabi-v7a (A01 e
+        // aparelhos de campo antigos). Sem o filtro, os plugins
+        // empacotam .so de outras ABIs e o APK instala onde a
+        // librnh.so não existe, quebrando ao abrir.
+        ndk {
+            abiFilters += listOf("armeabi-v7a")
+        }
     }
 
     signingConfigs {

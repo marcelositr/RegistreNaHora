@@ -691,38 +691,52 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
     );
   }
 
-  Future<void> _copia(BuildContext context) async {
-    final caminho = '${widget.pasta}/copia.rnh';
-    final escolha = await showDialog<String>(
-      context: context,
-      builder: (context) => SimpleDialog(
-        title: const Text('Cópia de segurança'),
-        children: [
-          SimpleDialogOption(
-              onPressed: () => Navigator.pop(context, 'criar'),
-              child: const Text('Criar cópia e compartilhar')),
-          SimpleDialogOption(
-              onPressed: () => Navigator.pop(context, 'restaurar'),
-              child: const Text('Restaurar de copia.rnh na pasta do app')),
-        ],
-      ),
-    );
-    if (!context.mounted || escolha == null) return;
-    if (escolha == 'criar') {
-      if (widget.core.copiaCriar(caminho)) {
-        await SharePlus.instance.share(ShareParams(
-            files: [XFile(caminho)], text: 'Cópia de segurança do RNH'));
-      }
-    } else {
-      final ok = widget.core.copiaRestaurar(caminho);
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(ok
-                ? 'Cópia restaurada, sem duplicar.'
-                : 'Não abriu a cópia. Confira o arquivo.')));
-      }
+}
+
+// Cópia de segurança: criar compartilha o arquivo cifrado; restaurar
+// deixa a pessoa escolher o .rnh guardado (Downloads, cartão, onde
+// estiver), porque a pasta privada do app some ao desinstalar ou
+// trocar de aparelho. A cópia abre com a senha do cofre atual: num
+// aparelho novo, criar o cofre com a mesma senha da cópia.
+Future<void> mostrarCopiaDeSeguranca(
+  BuildContext context, {
+  required Core core,
+  required String pasta,
+}) async {
+  final escolha = await showDialog<String>(
+    context: context,
+    builder: (context) => SimpleDialog(
+      title: const Text('Cópia de segurança'),
+      children: [
+        SimpleDialogOption(
+            onPressed: () => Navigator.pop(context, 'criar'),
+            child: const Text('Criar cópia e compartilhar')),
+        SimpleDialogOption(
+            onPressed: () => Navigator.pop(context, 'restaurar'),
+            child: const Text('Restaurar de arquivo .rnh')),
+      ],
+    ),
+  );
+  if (!context.mounted || escolha == null) return;
+  if (escolha == 'criar') {
+    final caminho = '$pasta/copia.rnh';
+    if (core.copiaCriar(caminho)) {
+      await SharePlus.instance.share(ShareParams(
+          files: [XFile(caminho)], text: 'Cópia de segurança do RNH'));
     }
+    return;
   }
+  final arquivo = await FilePicker.pickFile(
+      type: FileType.custom, allowedExtensions: ['rnh']);
+  final caminho = arquivo?.path;
+  if (caminho == null || !context.mounted) return;
+  final ok = core.copiaRestaurar(caminho);
+  if (!context.mounted) return;
+  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(ok
+          ? 'Cópia restaurada, sem duplicar.'
+          : 'Não abriu a cópia. Confira o arquivo e se a senha atual '
+              'é a mesma da cópia.')));
 }
 
 class TelaDeCaptura extends StatefulWidget {
@@ -1321,40 +1335,8 @@ class _TelaDeConfiguracoesState extends State<TelaDeConfiguracoes> {
             leading: const Icon(Icons.backup),
             title: const Text('Cópia de segurança'),
             subtitle: const Text('Criar e compartilhar, ou restaurar'),
-            onTap: () async {
-              final caminho = '${widget.pasta}/copia.rnh';
-              final escolha = await showDialog<String>(
-                context: context,
-                builder: (context) => SimpleDialog(
-                  title: const Text('Cópia de segurança'),
-                  children: [
-                    SimpleDialogOption(
-                        onPressed: () => Navigator.pop(context, 'criar'),
-                        child: const Text('Criar cópia e compartilhar')),
-                    SimpleDialogOption(
-                        onPressed: () => Navigator.pop(context, 'restaurar'),
-                        child: const Text(
-                            'Restaurar de copia.rnh na pasta do app')),
-                  ],
-                ),
-              );
-              if (!context.mounted || escolha == null) return;
-              if (escolha == 'criar') {
-                if (widget.core.copiaCriar(caminho)) {
-                  await SharePlus.instance.share(ShareParams(
-                      files: [XFile(caminho)],
-                      text: 'Cópia de segurança do RNH'));
-                }
-              } else {
-                final ok = widget.core.copiaRestaurar(caminho);
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                      content: Text(ok
-                          ? 'Cópia restaurada, sem duplicar.'
-                          : 'Não abriu a cópia. Confira o arquivo.')));
-                }
-              }
-            },
+            onTap: () => mostrarCopiaDeSeguranca(context,
+                core: widget.core, pasta: widget.pasta),
           ),
           ListTile(
             leading: const Icon(Icons.brightness_6),

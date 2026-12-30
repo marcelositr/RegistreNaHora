@@ -85,10 +85,13 @@ Atualizado em 2026-12-30.
   `app/android/key.properties`; o arquivo real e o keystore ficam
   fora da árvore do repositório, e no projeto só há o link simbólico
   ignorado pelo Git. Sem o arquivo, build de release falha com
-  mensagem clara. Keystore já gerado por Marcelo; falta buildar o
-  core no preset `android-release`, gerar o APK `android-arm`,
-  instalar no A01 (com cópia de segurança antes, pois a troca de
-  assinatura pode impedir instalar por cima) e aprovar o merge.
+  mensagem clara. Keystore já gerado por Marcelo e APK 0.9.0
+  assinado conferido; a troca de assinatura impede instalar por
+  cima, então a migração é desinstalar, instalar o assinado, criar
+  o cofre com a mesma senha e restaurar a cópia escolhendo o
+  arquivo `.rnh` no seletor (a pasta privada some ao desinstalar).
+  APK restrito a `armeabi-v7a`, a única ABI do core hoje. Falta
+  validar a migração no A01 e aprovar o merge.
 
 ## Próximo passo
 
