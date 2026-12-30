@@ -52,7 +52,10 @@ android {
         // empacotam .so de outras ABIs e o APK instala onde a
         // librnh.so não existe, quebrando ao abrir.
         ndk {
-            abiFilters += listOf("armeabi-v7a")
+            // O Flutter 3.35+ pré-preenche abiFilters com as três ABIs
+            // suportadas; sem limpar, o += só soma e nada é filtrado.
+            abiFilters.clear()
+            abiFilters.addAll(listOf("armeabi-v7a"))
         }
     }
 
