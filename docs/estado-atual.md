@@ -1,6 +1,6 @@
 # Estado atual
 
-Atualizado em 2026-12-29.
+Atualizado em 2026-12-30.
 
 ## Onde estamos
 
@@ -75,16 +75,36 @@ Atualizado em 2026-12-29.
   com a central no PC Gentoo pelo código e enviou 6 registros;
   sincronizações seguintes enviaram 0, sem duplicar.
 
+## Identidade visual e release assinada (2026-12-30)
+
+- Identidade visual conferida por Marcelo no Galaxy A01 e mergeada
+  na `main` (PR #15, `bdb34e7`): tema azul `#086CD6`, ícone
+  Standard Notes do Papirus com crédito na tela Sobre (decisão 23).
+- Release assinada preparada na branch `fase-17-release-assinada`
+  (decisão 24): versão 0.9.0+1, assinatura de release lida de
+  `app/android/key.properties`; o arquivo real e o keystore ficam
+  fora da árvore do repositório, e no projeto só há o link simbólico
+  ignorado pelo Git. Sem o arquivo, build de release falha com
+  mensagem clara. Keystore já gerado por Marcelo e APK 0.9.0
+  assinado conferido; a troca de assinatura impede instalar por
+  cima, então a migração é desinstalar, instalar o assinado, criar
+  o cofre com a mesma senha e restaurar a cópia escolhendo o
+  arquivo `.rnh` no seletor (a pasta privada some ao desinstalar).
+  APK restrito a `armeabi-v7a`, a única ABI do core hoje.
+  Validado no A01 em 2026-12-30: Marcelo desinstalou o 1.0.0
+  antigo por decisão dele, instalou o 0.9.0 assinado, criou o
+  cofre e testou captura/reabertura. Falta aprovar o merge.
+
 ## Próximo passo
 
-Merge da `fase-15-central` na `main` com aprovação de Marcelo.
-Depois, na ordem combinada sem Windows: identidade visual e
-release assinada. Prova Windows do item 3 quando houver máquina
-com Visual Studio.
+Merge da fase 17 com aprovação de Marcelo; depois endurecimento
+(revisão de segurança, desempenho no A01, avisos do
+`flutter analyze`) e uso real na rota alimentando ajustes. Prova
+Windows do item 3 quando houver máquina com Visual Studio.
+Biometria aguarda aparelho com sensor para teste real.
 
 ## Pendências de decisão
 
 - Abrir o repositório e publicar (loja/APK): decisão futura de Marcelo.
-- Identidade visual (ícone, cor): definir junto da GUI.
 - Relay cego auto-hospedável para sincronização online: evolução
   futura fora da v1, só com revisão jurídica/LGPD.
